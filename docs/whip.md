@@ -131,10 +131,14 @@ end (Victor: *"scoate emoji-ul de la finalul frazelor … lasă doar țara … l
 final. Începe cu cuvintele"*) — and *mulțam, legendă* went with its 🏆, since
 without the trophy it read as nonsense. `WhipPleasTests` fails on any emoji
 besides the flag. Catalan and Basque go under 🇪🇸 — emoji have no flag for
-either. **The flag's ISO code follows it as a subscript** (🇫🇷₍FR₎, 50% size,
+either. The flag's ISO code followed it as a subscript (🇫🇷₍FR₎, 50% size,
 12% below the baseline — `WhipPleas.isoScale`/`isoDrop`), read back off the two
 regional indicators, so a flag nobody recognises still says where it is from
-(2026-10-23: *"codul ISO … mai bine subscript după [steag]"*). It was **Schengen
+(2026-10-23: *"codul ISO … mai bine subscript după [steag]"*). **Since
+2026-11-30 the flag is on the line below, after the country's name, with no ISO
+code** (Victor: *"steagul țării după numele ei (fără ISO code) să vină pe rândul
+de sub"*): the words fly alone, the small white line under them reads *🇵🇹*, and
+*Portugal 🇵🇹* once the word is explained (`WhipPleas.countryLine`). It was **Schengen
 or euro only** from 2026-10-23 to 2026-11-11; Victor's own *pretty please 🇬🇧*
 and the Japanese, Chinese, Indian and Moldovan ones asked for next ended it.
 The rule now: **every flag has a voice** — `WhipPleasTests` fails on a phrase
@@ -180,7 +184,10 @@ same day with *snälla* and *var så snäll* 🇸🇪 — ten phrases now.
 🇳🇱 *alsjeblieft / alstublieft*, 🇫🇷 *s'il vous plaît / s'il te plaît*, 🇸🇪, 🇩🇪
 *bitte / bitte bitte*, 🇮🇹 *per favore / per piacere*, 🇷🇸 *molim te / molim
 vas*, 🇪🇸 *por favor / porfa*, 🇵🇹 *se faz favor / por favor*, 🇭🇺 *kérlek
-szépen / légyszi*, 🇵🇱 *proszę / bardzo proszę* — 23 phrases. Serbian's voice is
+szépen / légyszi*, 🇵🇱 *proszę / bardzo proszę* — 23 phrases. **22 since
+2026-11-30**: *se faz favor* is out (Victor: *"scoate se faz favor din PT"*), so
+🇵🇹 is the one room country with a single plea, *por favor* — the one a
+Portuguese voice was recorded saying. Serbian's voice is
 Google's `sr`. A country picked by hand in addons' ☕️ Break › Country (a remote
 group abroad while Victor sits in Bucharest) wins over the Mac's timezone for
 that day — `WhipPleas.hereISO` reads it, `testTodaysManualPickInAddonsBeatsTheMacsZone`

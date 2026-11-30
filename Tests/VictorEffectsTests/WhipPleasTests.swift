@@ -1,4 +1,5 @@
 import XCTest
+import AppKit
 @testable import VictorEffects
 
 final class WhipPleasTests: XCTestCase {
@@ -35,9 +36,10 @@ final class WhipPleasTests: XCTestCase {
     }
 
     /// Every country of the room has at least two pleas (2026-11-18), so its
-    /// local third can alternate instead of going quiet after one word.
+    /// local third can alternate instead of going quiet after one word —
+    /// except Portugal, down to *por favor* alone since 2026-11-30.
     func testEveryRoomCountryHasAtLeastTwoPleas() {
-        for iso in ["NL", "FR", "SE", "DE", "IT", "RS", "ES", "PT", "HU", "PL", "RO"] {
+        for iso in ["NL", "FR", "SE", "DE", "IT", "RS", "ES", "HU", "PL", "RO"] {
             let count = WhipPleas.phrases.filter { WhipPleas.flagged($0).iso == iso }.count
             XCTAssertGreaterThanOrEqual(count, 2, "\(iso) has \(count) plea(s)")
         }
@@ -113,6 +115,15 @@ final class WhipPleasTests: XCTestCase {
         XCTAssertEqual(flag, "🇫🇷")
         XCTAssertEqual(iso, "FR")
         XCTAssertEqual(words, "merci beaucoup ")
+    }
+
+    /// The flag goes under the words, after the country's name once explained,
+    /// with no ISO code (2026-11-30).
+    func testFlagSitsOnTheLineBelowAfterTheCountryName() {
+        let font = NSFont.systemFont(ofSize: 20)
+        XCTAssertEqual(WhipPleas.attributed("por favor 🇵🇹", font: font, [:]).string, "por favor")
+        XCTAssertEqual(WhipPleas.countryLine("por favor 🇵🇹", explained: true), "Portugal 🇵🇹")
+        XCTAssertEqual(WhipPleas.countryLine("por favor 🇵🇹", explained: false), "🇵🇹")
     }
 
     /// The word lands past the tip, on the far side from the pointer.

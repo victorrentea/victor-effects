@@ -651,13 +651,12 @@ private final class WhipView: NSView {
             ctx.restoreGState()
         }
         fill.draw(at: origin)
-        if plea.explainedMs != nil, let country = WhipVoice.countryName(of: plea.text) {
-            drawCountry(country, under: CGRect(origin: origin, size: size), alpha: alpha, shadow: shadow)
-        }
+        drawCountry(WhipPleas.countryLine(plea.text, explained: plea.explainedMs != nil),
+                    under: CGRect(origin: origin, size: size), alpha: alpha, shadow: shadow)
     }
 
-    /// The country of an explained thank-you, centred under it, smaller,
-    /// white on the same black outline.
+    /// The line under a plea — its flag, after the country's name once
+    /// explained — centred, smaller, white on the same black outline.
     private func drawCountry(_ name: String, under phrase: CGRect, alpha: CGFloat, shadow: NSShadow) {
         let font = NSFont.systemFont(ofSize: WhipPleas.fontSize * WhipPleas.countryScale, weight: .heavy)
         let outline = NSAttributedString(string: name, attributes: [
@@ -711,7 +710,9 @@ enum WhipPleas {
     /// evening every country of the room got at least two (Victor: *"at least
     /// two phrases in NL, FR, Swedish, German, Italian, Serbian, Spanish and
     /// Portuguese, Hungarian and Polish"*), so the local third never shows the
-    /// same word twice in a row.
+    /// same word twice in a row. Portugal is back to one, *por favor*, since
+    /// 2026-11-30 (Victor: *"scoate se faz favor din PT"*) — the one a
+    /// Portuguese voice was recorded saying.
     static let maxWords = 4
     static let phrases = [
         "te rog io mult 🇷🇴",
@@ -729,7 +730,6 @@ enum WhipPleas {
         "alstublieft 🇳🇱",
         "snälla 🇸🇪",
         "var så snäll 🇸🇪",
-        "se faz favor 🇵🇹",
         "por favor 🇵🇹",
         "molim te 🇷🇸",
         "molim vas 🇷🇸",
@@ -738,12 +738,11 @@ enum WhipPleas {
         "proszę 🇵🇱",
         "bardzo proszę 🇵🇱",
     ]
-    /// The flag's ISO code sits right after it, small and below the baseline
-    /// (2026-10-23, Victor: *"codul ISO … mai bine subscript după [steag]"*),
-    /// so a flag nobody recognises still says where it is from. Flag and code
-    /// close the phrase together (2026-10-29).
-    static let isoScale: CGFloat = 0.5
-    static let isoDrop: CGFloat = 0.12
+    /// The flag left the phrase's line on 2026-11-30 (Victor: *"steagul țării
+    /// după numele ei (fără ISO code) să vină pe rândul de sub"*): the words
+    /// alone fly big, the line under them says *Portugal 🇵🇹* — the name only
+    /// once the word is explained (said out loud), the flag always. The ISO
+    /// subscript (2026-10-23 to 2026-11-30) is gone: the name says it better.
 
     /// The phrase split around its flag: the flag, its ISO 3166 code read
     /// back off the two regional indicators (🇫🇷 → "FR"), and the words before.
@@ -754,15 +753,17 @@ enum WhipPleas {
         }))
         return (String(flag), iso, String(phrase.dropLast()))
     }
-    /// `phrase` in `font`, with its flag's ISO code dropped in as a subscript.
+    /// `phrase`'s words alone in `font` — its flag goes on the line below.
     static func attributed(_ phrase: String, font: NSFont,
                            _ attrs: [NSAttributedString.Key: Any]) -> NSAttributedString {
-        let (flag, iso, words) = flagged(phrase)
-        let small = NSFont.systemFont(ofSize: font.pointSize * isoScale, weight: .heavy)
-        let s = NSMutableAttributedString(string: words + flag, attributes: attrs.merging([.font: font]) { $1 })
-        s.append(NSAttributedString(string: iso, attributes: attrs.merging(
-            [.font: small, .baselineOffset: -font.pointSize * isoDrop]) { $1 }))
-        return s
+        let words = flagged(phrase).words.trimmingCharacters(in: .whitespaces)
+        return NSAttributedString(string: words, attributes: attrs.merging([.font: font]) { $1 })
+    }
+    /// The line under the words: *Portugal 🇵🇹* once explained, else the flag.
+    static func countryLine(_ phrase: String, explained: Bool) -> String {
+        let flag = flagged(phrase).flag
+        guard explained, let name = WhipVoice.countryName(of: phrase) else { return flag }
+        return "\(name) \(flag)"
     }
     /// 1.95 s = 1.3 s + 50% (2026-10-21: *"stay for fifty percent more
     /// time"*) — the room needs the time to read *mulțumesc frumos 🇷🇴RO*.
@@ -952,18 +953,15 @@ enum WhipPleas {
     static let gap: CGFloat = 8
 
     /// The box a plea draws in, relative to its centre, at its biggest (the
-    /// pop's 115%), its country line included when it is explained.
+    /// pop's 115%), its line below (flag, plus the country once explained) included.
     static func footprint(_ text: String, explained: Bool) -> CGRect {
         let font = NSFont.systemFont(ofSize: fontSize * 1.15, weight: .heavy)
         let size = attributed(text, font: font, [:]).size()
-        var width = size.width, below: CGFloat = 0
-        if explained, let country = WhipVoice.countryName(of: text) {
-            let small = NSFont.systemFont(ofSize: fontSize * countryScale, weight: .heavy)
-            let c = NSAttributedString(string: country, attributes: [.font: small]).size()
-            width = max(width, c.width)
-            below = c.height
-        }
-        return CGRect(x: -width / 2, y: -size.height / 2, width: width, height: size.height + below)
+        let small = NSFont.systemFont(ofSize: fontSize * countryScale, weight: .heavy)
+        let c = NSAttributedString(string: countryLine(text, explained: explained),
+                                   attributes: [.font: small]).size()
+        let width = max(size.width, c.width)
+        return CGRect(x: -width / 2, y: -size.height / 2, width: width, height: size.height + c.height)
     }
 
     /// Everything a word centred at `at` still sweeps from progress `t` to
