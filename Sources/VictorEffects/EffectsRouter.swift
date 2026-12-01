@@ -193,6 +193,8 @@ final class EffectsRouter {
         "/test/pray/smaller": "pray/smaller",
         "/test/snap": "snap",
         "/test/snap/click": "snap/click",
+        "/test/posse": "posse",
+        "/test/posse/click": "posse/click",
     ]
 
     /// `?page=videos` selects the panel's second page; anything else — absent,

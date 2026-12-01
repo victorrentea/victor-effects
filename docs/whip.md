@@ -30,7 +30,7 @@ longer sets `isFloatingPanel`; `WhipPanelLevelTests` checks the level.
 
 **⌃W** shows the *selected* mode, globally, **swallowed** — the key does not
 reach the app underneath — and **⌃W again puts it away**. **⌃⇧W picks the next
-mode**: 🔥 whip ⇄ 🫰 snap, shown at once so the switch is
+mode**: 🔥 whip → 🫰 snap → 🤠 posse (since 2026-12-01), shown at once so the switch is
 seen (2026-10-21, Victor: *"Control Shift W should change the way of the whip.
 Control W should toggle it on or off, and it should remember the selection"*;
 for one day before that, ⌃W alone cycled and only Esc got out). The selection is
@@ -568,3 +568,35 @@ is the click).
 - Counts as running for the 🛑 (`snapIsShowing`), stop-all takes it down, and
   `GET /state` reports `snapShowing`. `SnapFramesTests` covers the frame
   timing and that the corners are transparent.
+
+## 🤠 Posse — the third way to whip (⌃⇧W ×3)
+
+2026-12-01, Victor, after an Instagram reel of someone's Claude plugin calling in
+"Verstärkung" (reinforcements): *"al treilea mod de a da whip … să vină mai mulți
+oameni compuși din bețe, stickmen, care să dea bice din mai multe părți la ecran.
+6, 7, de câte ori fac click, și să înceapă să mă biciuie exact ca în filmul ăsta."*
+`PosseOverlay.swift`; the cycle is now 🔥 whip → 🫰 snap → 🤠 posse → 🔥.
+
+- **The pointer is the victim**: the real arrow stays (unlike the whip and snap,
+  which hide it) and the men lash at wherever it is, following it when it moves.
+- **Showing the mode brings the first man at once** — the fedora, the reel's
+  leader — so ⌃⇧W's switch is seen. **Every left click brings one more**, up to
+  `PosseCrew.maxMen` (7): each walks in from off-screen on the side of his
+  station (left, right or below), with a hat nobody else wears (fedora, chef,
+  crown, cap, sombrero, top hat, hard hat) and a bubble for 1.9 s — *Bin da!*,
+  *Jawohl, Chef!*, *Am venit, șefu'!*, *Yes, boss!*, *La ordin!*, *Agli ordini!*…
+- **Stations** ring the pointer at 250–330 pt (`slotAngles`: left, right,
+  up-left, up-right, down-left, down-right, below), clamped so a whole man stays
+  on screen. Each lashes on his own beat (0.95–1.35 s): a slow wind-up with the
+  rope trailing over his head, a fast strike whose tip lands on the pointer at
+  `crackAt` (62% of the cycle), then the rope falls slack.
+- **Each landing cracks**: one of the whip's `whip_A..E.mp3` at its snap onset,
+  at 0.5 × the tablet volume (seven men at the lone whip's 0.64 was a firing
+  range), cracks closer than 90 ms heard as one; an orange star and a word
+  (*pac!*, *knall!*, *crack!*, *zbang!*, *clac!*, *pow!*) where it landed; 🦀
+  Clawd scared.
+- **A click with all seven on screen** makes every man standing at his post
+  strike at once (`strikeAll`).
+- Esc, ⌃W, the `🤠 Posse` menu row, stop-all — gone, men and all; showing it
+  again starts from one man. No deadline of its own, like the other modes.
+- No pleas and no Return/thumb-button crack here: the click is the summons.

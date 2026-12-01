@@ -67,9 +67,10 @@ final class EffectsHotkeyTapRulesTests: XCTestCase {
         XCTAssertEqual(Tap.decideKey(keyCode: VK_A, flags: [.maskCommand, .maskControl], whipShowing: false), .pass)
     }
 
-    func testTheModesCycleWhipSnap() {
+    func testTheModesCycleWhipSnapPosse() {
         XCTAssertEqual(PointerMode.whip.next, .snap)
-        XCTAssertEqual(PointerMode.snap.next, .whip)
+        XCTAssertEqual(PointerMode.snap.next, .posse)
+        XCTAssertEqual(PointerMode.posse.next, .whip)
     }
 
     func testOtherModifiersOnWAreLeftAlone() {

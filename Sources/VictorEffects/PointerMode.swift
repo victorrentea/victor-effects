@@ -10,9 +10,9 @@ import Foundation
 /// is seen). Whatever was shown last — by a key, a menu row or
 /// `/effect/<name>` — is the selection the next ⌃W brings back.
 enum PointerMode: String, CaseIterable {
-    case whip, snap
+    case whip, snap, posse
 
-    /// 🔥 → 🫰 → 🔥 …
+    /// 🔥 → 🫰 → 🤠 → 🔥 … (🤠 posse since 2026-12-01, `PosseOverlay.swift`)
     var next: PointerMode {
         let all = Self.allCases
         return all[(all.firstIndex(of: self)! + 1) % all.count]

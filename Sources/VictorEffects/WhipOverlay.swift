@@ -71,14 +71,14 @@ final class WhipController {
     private static let flickPeakMin = 140.0   // min sweep distance (px)
     private static let flickPeakMax = 460.0   // max sweep distance (px)
 
-    private let crackSounds = ["whip_A.mp3", "whip_B.mp3", "whip_C.mp3", "whip_D.mp3", "whip_E.mp3"]
+    static let crackSounds = ["whip_A.mp3", "whip_B.mp3", "whip_C.mp3", "whip_D.mp3", "whip_E.mp3"]
 
     /// Seconds of built-in lead-in before each sample's actual SNAP (measured at
     /// -18 dB, minus a ~10ms pre-roll so the attack stays punchy). We seek each
     /// crack player here so its transient bangs the instant the whip visually
     /// cracks — otherwise whip_B/D bury the snap behind ~140-170ms of wind-up
     /// swish and the crack you hear trails the visual by that much, at random.
-    private static let crackOnset: [String: TimeInterval] = [
+    static let crackOnset: [String: TimeInterval] = [
         "whip_A.mp3": 0.0,
         "whip_B.mp3": 0.13,
         "whip_C.mp3": 0.0,
@@ -99,7 +99,7 @@ final class WhipController {
     private func playCrack() {
         let now = CACurrentMediaTime()
         guard now - lastCrackSound >= Self.crackSoundGap,
-              let sound = crackSounds.randomElement() else { return }
+              let sound = Self.crackSounds.randomElement() else { return }
         lastCrackSound = now
         let volume = SoundManager.shared.currentTabletVolume * Self.crackVolumeFactor
         SoundManager.shared.playOverlapping(

@@ -79,6 +79,9 @@ final class EffectsRouterTests: XCTestCase {
         XCTAssertEqual(route("/test/snap"), .effect("snap"))
         XCTAssertEqual(route("/effect/snap"), .effect("snap"))
         XCTAssertEqual(route("/test/snap/click"), .effect("snap/click"))
+        XCTAssertEqual(route("/test/posse"), .effect("posse"))
+        XCTAssertEqual(route("/effect/posse"), .effect("posse"))
+        XCTAssertEqual(route("/test/posse/click"), .effect("posse/click"))
         XCTAssertEqual(route("/test/claude-peek/flinch"), .effect("claude-peek/flinch"))
     }
 

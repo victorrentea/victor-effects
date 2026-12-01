@@ -72,6 +72,10 @@ final class EffectsEngine {
     private var snapController: SnapController?
     var snapIsShowing: Bool { snapController?.isShowing ?? false }
 
+    /// 🤠 Posse, the fourth: stick-men whipping the pointer — lazy for the same reason.
+    private var posseController: PosseController?
+    var posseIsShowing: Bool { posseController?.isShowing ?? false }
+
     init(overlayPanel: OverlayPanel) {
         self.overlayPanel = overlayPanel
         guard let hostLayer = overlayPanel.contentView?.layer else {
@@ -147,7 +151,7 @@ final class EffectsEngine {
         }
         let effects = animator.activeEffectNames.map { "\"\($0)\"" }.joined(separator: ",")
         return "{\"playing\":\(playingJSON),\"activeEffects\":[\(effects)],"
-            + "\"whipShowing\":\(whipIsShowing),\"prayShowing\":\(prayIsShowing),\"snapShowing\":\(snapIsShowing),"
+            + "\"whipShowing\":\(whipIsShowing),\"prayShowing\":\(prayIsShowing),\"snapShowing\":\(snapIsShowing),\"posseShowing\":\(posseIsShowing),"
             + "\"panelMonitor\":\(panelMonitor),\"panelVisible\":\(panelVisible),"
             // The two grants, so whoever installed the app (an agent, often)
             // can tell what is still missing without a screen (2026-10-14).
@@ -525,6 +529,10 @@ final class EffectsEngine {
             toggleSnap()
         case "snap/click":
             snapController?.snap()
+        case "posse":
+            togglePosse()
+        case "posse/click":
+            posseController?.summon()
         case "stop-all":
             stopAll()
         default:
@@ -576,6 +584,7 @@ final class EffectsEngine {
             || whipIsShowing
             || prayIsShowing
             || snapIsShowing
+            || posseIsShowing
             || RedButtonController.isUp
             || animator.isChainsawRunning
             || animator.isFireRunning
@@ -624,6 +633,7 @@ final class EffectsEngine {
         whipController?.hide(keepingPleas: false)
         prayController?.hide()
         snapController?.hide()
+        posseController?.hide()
         CaptionOverlay.hide()
     }
 
@@ -650,6 +660,7 @@ final class EffectsEngine {
     private var showingMode: PointerMode? {
         if whipIsShowing { return .whip }
         if snapIsShowing { return .snap }
+        if posseIsShowing { return .posse }
         return nil
     }
 
@@ -658,6 +669,7 @@ final class EffectsEngine {
         switch mode {
         case .whip: toggleWhip()
         case .snap: toggleSnap()
+        case .posse: togglePosse()
         }
     }
 
@@ -666,6 +678,7 @@ final class EffectsEngine {
         whipController?.hide()
         prayController?.hide()
         snapController?.hide()
+        posseController?.hide()
         redButtonController?.hide()
     }
 
@@ -739,6 +752,24 @@ final class EffectsEngine {
         // 🦀 A finger snap and Clawd is cool again.
         controller.onSnap = { [weak self] in self?.animator.clawdFeel(.cool) }
         controller.show()
+    }
+
+    /// 🤠 Stick-men walking in, one per click, and lashing at the pointer
+    /// (`PosseOverlay.swift`). A toggle, exclusive with the others.
+    func togglePosse() {
+        if let controller = posseController, controller.isShowing {
+            controller.hide()
+            return
+        }
+        hideModes()
+        PointerModeStore.selected = .posse
+        let controller = posseController ?? PosseController()
+        posseController = controller
+        controller.onEscape = { [weak self] in self?.posseController?.hide() }
+        // 🦀 Seven men with whips: Clawd, if he is on screen, is scared.
+        controller.onCrack = { [weak self] in self?.animator.clawdFeel(.scared) }
+        controller.show()
+        animator.clawdFeel(.scared)
     }
 
     // MARK: - Sound

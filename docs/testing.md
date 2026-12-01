@@ -52,6 +52,7 @@ screen — what is playing, which effects are active, `whipShowing`,
 - `GET /test/pray/bigger`, `GET /test/pray/smaller` — one wheel notch on tile #9's 🙏 hands (×1.12, between 1× and 3×); the next `sing` plants a man that size.
 - `GET /test/pray`, `GET /test/pray/sing` — toggle tile #9's 🙏 hands (with the hymn, puts the whip away) and plant a man where the hands are, with the hymn, the ray and the glow, for 9.5 s; two calls 3 s apart show two men and ONE voice that ends 9.5 s after the second (`PrayChoirTests` covers the schedule). A no-op while he is hidden (`docs/whip.md`)
 - `GET /test/snap`, `GET /test/snap/click` — toggle 🫰 snap (⌃⇧W) and snap the fingers where the pointer is: the impact frames, the snapped hand, a fan of lines and one of `finger-snap-1..3.mp3`. A no-op while hidden. `SnapFramesTests` covers the frame timing and the cut-out
+- `GET /test/posse`, `GET /test/posse/click` — toggle 🤠 posse and bring one more stick-man (seven at most; then the click makes all of them strike). `PosseCrewTests` covers arrival, one crack per lash and the cap; `PosseRenderTests` leaves `posse-{light,dark}-<ms>.png` in `$TMPDIR` to look at after touching the drawing
 
 ## Thumbnail panel
 

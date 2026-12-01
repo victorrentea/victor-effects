@@ -25,7 +25,7 @@ import Foundation
 final class MenuBar: NSObject, NSMenuDelegate {
     /// Rewritten in place by `build-app.sh` before every release build, so the
     /// Version row always says which binary is actually running.
-    static let BUILD_TIME = "Nov 27, 10:39"
+    static let BUILD_TIME = "Dec 1, 13:31"
 
     // MARK: callbacks (AppDelegate wires them)
 
@@ -44,6 +44,8 @@ final class MenuBar: NSObject, NSMenuDelegate {
     var onWhip: (() -> Void)?
     /// 🫰 Snap — the third (⌃⇧W ×2).
     var onSnap: (() -> Void)?
+    /// 🤠 Posse — the fourth (⌃⇧W ×3): stick-men whipping the pointer.
+    var onPosse: (() -> Void)?
     /// The ✅/⚪️/🚫 keep-alive row: what to draw, and what a click means.
     /// Asked at menu-open time (like `isBusy`) rather than pushed, so nothing
     /// has to remember to tell the menu bar when a speaker connects.
@@ -314,6 +316,14 @@ final class MenuBar: NSObject, NSMenuDelegate {
         menu.addItem(snapItem)
         giveHint("⌃⇧W", to: snapItem)
 
+        // 🤠 Posse — the third way to whip (2026-12-01): stick-men walk in,
+        // one per click, and lash at the pointer. Same row scheme as 🫰.
+        let posseItem = NSMenuItem(title: "🤠 Posse", action: #selector(posseAction), keyEquivalent: "")
+        posseItem.target = self
+        posseItem.isEnabled = true
+        menu.addItem(posseItem)
+        giveHint("⌃⇧W", to: posseItem)
+
         // ✓ BT Keepalive — the Bluetooth keep-alive's switch and its only
         // lamp. It belongs in *this* app (moved here with the effects split) for
         // the same reason the soundboard did: it is audio. It gets a row, unlike
@@ -443,6 +453,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     @objc private func whipAction() { onWhip?() }
     @objc private func snapAction() { onSnap?() }
+    @objc private func posseAction() { onPosse?() }
 
     @objc private func toggleKeepAliveAction() {
         onToggleKeepAlive?()

@@ -84,6 +84,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menuBar.isBusy = { [weak self] in self?.engine.isAnythingRunning ?? false }
         menuBar.onWhip = { [weak self] in self?.engine.toggleWhip() }
         menuBar.onSnap = { [weak self] in self?.engine.toggleSnap() }
+        menuBar.onPosse = { [weak self] in self?.engine.togglePosse() }
         menuBar.onShowPanel = { [weak self] page in self?.panelController.showFromMenu(page: page) }
         // Same shape as `isBusy`: the row asks the keep-alive what it is doing
         // at the moment it is drawn, so a speaker connecting or dropping never
