@@ -1291,5 +1291,91 @@
    "confidence": "high",
    "note": "Same subtitles, cue at 30.48 s there (the voice comes 0.47 s later). What 4.07, dip 4.28, are 4.31 (head to 4.36 'What the-'), you 4.54 where the pitch steps to 270 (head to 4.68 'how you'), silence, thinking 5.60, k closure 6.20-6.24, a 6.25, bout 6.44 to 6.76."
   }
+ ],
+ "15b_died_in_your_arms.mp3": [
+  {
+   "at": 0,
+   "text": "Oh I, I just died in your arms tonight",
+   "words": [
+    0.86,
+    1.6,
+    2.55,
+    3.76,
+    4.29,
+    4.87,
+    5.03,
+    5.4,
+    5.76
+   ],
+   "lastWordEnd": 6.7,
+   "confidence": "medium",
+   "note": "Demucs stem: 'Oh' from silence 0.86, held, dip ~1.55 then 'I' 1.6; second 'I' is the bump 2.55-3.0; 'just' sharp bump 3.76 (onset 3.78); 'died' 4.29 (onset + MMS); in 4.87, your 5.03, arms 5.4 (MMS 4.87/5.03/5.43); 'to-' 5.76 onset, '-night' the bump 6.0-6.6. Whisper on the stem runs 0.2-0.5 s early here."
+  },
+  {
+   "at": 8,
+   "text": "It must have been something you said",
+   "words": [
+    8.22,
+    8.38,
+    8.68,
+    8.88,
+    9.3,
+    9.77,
+    10.05
+   ],
+   "lastWordEnd": 10.5,
+   "confidence": "medium",
+   "note": "Silence 7.0-8.1, voice back at 8.22 ('It', short), must 8.38 (onset 8.37), have 8.68, been 8.88, something 9.3, you 9.77, said 10.05 (MMS 8.23/8.35/8.73/8.89/9.29/9.77/10.06). The cue used to start at 7.4, inside the silence."
+  },
+  {
+   "at": 11.3,
+   "text": "I just died in your arms tonight",
+   "words": [
+    11.52,
+    11.8,
+    12.03,
+    12.6,
+    12.8,
+    13.05,
+    13.69
+   ],
+   "lastWordEnd": 14.7,
+   "confidence": "medium",
+   "note": "Silence 10.9-11.4. 'I just' share the sharp bump 11.5-11.8 (onsets 11.55, 11.84); died 12.03 (onset, MMS 12.01) held to the dip ~12.6; in 12.6, your 12.8, arms 13.05 (MMS 12.61/12.83/13.11); tonight 13.69 (MMS, onset 13.95 = '-night'). The old cue at 10.4 put this line up while line 2 was still sung."
+  }
+ ],
+ "62b_are_you_the_one.mp3": [
+  {
+   "at": 0,
+   "text": "Are you the one that God had made for me?",
+   "words": [
+    1.22,
+    1.46,
+    1.93,
+    2.33,
+    5.05,
+    5.29,
+    5.64,
+    5.82,
+    6.22,
+    6.68
+   ],
+   "lastWordEnd": 7.0,
+   "confidence": "medium",
+   "note": "Voice from silence 1.2 (onset 1.2; MMS 'Are' 1.28 is the vowel), you 1.46, the 1.93, one 2.33 held to 3.2. Silence 3.3-5.0. that 5.05 (onset), God 5.29, had 5.64, made 5.82 (MMS), 'for' = the f after the deep dip at 6.2 (MMS 6.42 is its vowel), me 6.68 (MMS 6.70), ends 7.0."
+  },
+  {
+   "at": 7.2,
+   "text": "Are you the one?",
+   "words": [
+    7.35,
+    7.53,
+    8.01,
+    8.33
+   ],
+   "lastWordEnd": 9.05,
+   "confidence": "medium",
+   "note": "Are 7.35 (onset), you 7.53 (MMS 7.55), the 8.01, one 8.33 held to 9.05 (MMS). The cue used to start at 6.9, on 'me'."
+  }
  ]
 }

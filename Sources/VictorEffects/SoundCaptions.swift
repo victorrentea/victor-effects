@@ -187,13 +187,17 @@ enum SoundCaptions {
         // #15 flatline): the first chorus. Timings from a Whisper pass on the clip;
         // the words are the song's own — Whisper turned the sung lines into
         // "I'm just dying" and "must have learned something to say".
+        // The second and third lines came up ~1 s early (2026-12-02): the
+        // voice starts them at 8.2 s and 11.5 s on the Demucs vocal stem.
         "15b_died_in_your_arms.mp3": [(0, "Oh I, I just died in your arms tonight"),
-                                      (7.4, "It must have been something you said"),
-                                      (10.4, "I just died in your arms tonight")],
+                                      (8, "It must have been something you said"),
+                                      (11.3, "I just died in your arms tonight")],
         // Scorpions, "Are You the One" (2026-11-21, layer B under #62): the
-        // chorus from 1:08, its two lines heard by Whisper on the clip itself.
-        "62b_are_you_the_one.mp3": [(0, "Are you the one that got it made for me?"),
-                                    (6.9, "Are you the one?")],
+        // chorus from 1:08. Whisper heard "got it made" on the mix; the song
+        // says "God had made" (metalkingdom.net lyrics, and Whisper itself on
+        // the vocal stem, 2026-12-02 — Victor: "wrong lyrics").
+        "62b_are_you_the_one.mp3": [(0, "Are you the one that God had made for me?"),
+                                    (7.2, "Are you the one?")],
         // Spoken three times, with only music between them and after (2026-11-04,
         // on the voice): the second and third lines were never in the table.
         "67_sfx_109.mp3":         [(0, "Eww, brother, eww!"),

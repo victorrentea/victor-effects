@@ -79,6 +79,9 @@ final class TileView: NSView {
     private var peekImageLayer: CALayer?
     private var peekShadowLayer: CAShapeLayer?
     private var peekCreaseLayer: CAShapeLayer?
+    /// The under tile's `label`, written inside the folded corner — the
+    /// tablet's `TileImageView.drawPeekLabel` (2026-12-02, #43B "FAH!").
+    private var peekLabelLayer: CATextLayer?
     private var trackingArea: NSTrackingArea?
     private var isHovered = false
     private var isPressed = false
@@ -216,6 +219,24 @@ final class TileView: NSView {
     /// `LayerBTests.testTheFoldIsTheTabletsFold` reads the Kotlin and fails the
     /// build if the two drift.
     static let peekSideRatio: CGFloat = 0.76
+
+    /// A tile label's layer: white with a black shadow, like the tablet's `labelPaint`.
+    static func outlinedText(_ text: String) -> CATextLayer {
+        let l = CATextLayer()
+        l.string = text
+        l.foregroundColor = NSColor.white.cgColor
+        l.shadowColor = NSColor.black.cgColor
+        l.shadowOpacity = 0.9
+        l.shadowRadius = 3
+        l.shadowOffset = .zero
+        return l
+    }
+
+    /// The widest of `lines` in the bold system font at `size`.
+    static func widest(_ lines: [String], size: CGFloat) -> CGFloat {
+        let font = NSFont.boldSystemFont(ofSize: size)
+        return lines.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+    }
     static let peekShadowRatio: CGFloat = 0.035
     static let peekCreaseRatio: CGFloat = 0.012
     /// Half-width of the **dead band** along the fold, as a fraction of the
@@ -452,14 +473,8 @@ final class TileView: NSView {
         layer?.addSublayer(numberLayer)
 
         if let text = tile.label, !text.isEmpty {
-            let l = CATextLayer()
-            l.string = text
-            l.foregroundColor = NSColor.white.cgColor
+            let l = Self.outlinedText(text)
             l.alignmentMode = .center
-            l.shadowColor = NSColor.black.cgColor
-            l.shadowOpacity = 0.9
-            l.shadowRadius = 3
-            l.shadowOffset = .zero
             layer?.addSublayer(l)
             labelLayer = l
         }
@@ -486,6 +501,12 @@ final class TileView: NSView {
             peekImageLayer = peek
             peekShadowLayer = shadow
             peekCreaseLayer = crease
+            if let text = tile.under?.label, !text.isEmpty {
+                let l = Self.outlinedText(text)
+                l.alignmentMode = .center
+                imageLayer.addSublayer(l)
+                peekLabelLayer = l
+            }
         }
 
         if hasDesktopEffect {
@@ -554,11 +575,32 @@ final class TileView: NSView {
         numberLayer.frame = NSRect(x: side * 0.04, y: bounds.height - numberSize * 1.5,
                                    width: side * 0.9, height: numberSize * 1.3)
         numberLayer.contentsScale = window?.backingScaleFactor ?? 2
-        if let l = labelLayer {
-            let size = max(10, side * 0.28)
+        if let l = labelLayer, let text = l.string as? String {
+            // One line per `\n`, shrunk until the widest fits (2026-12-02,
+            // #85 "I've got / this"), as the tablet's `drawLabel` does.
+            let lines = text.components(separatedBy: "\n")
+            var size = max(10, side * 0.28)
+            let widest = Self.widest(lines, size: size)
+            if widest > bounds.width * 0.92 { size *= bounds.width * 0.92 / widest }
+            let h = size * (1.2 * CGFloat(lines.count) + 0.2)
             l.fontSize = size
             l.font = NSFont.boldSystemFont(ofSize: size)
-            l.frame = NSRect(x: 0, y: bounds.midY - size * 0.7, width: bounds.width, height: size * 1.4)
+            l.frame = NSRect(x: 0, y: bounds.midY - h / 2, width: bounds.width, height: h)
+            l.contentsScale = window?.backingScaleFactor ?? 2
+        }
+        if let l = peekLabelLayer, let text = l.string as? String {
+            // As big as fits in the corner: a W × H box tucked into the right
+            // angle with margin m stays off the fold while m+W + m+H ≤ s.
+            let lines = text.components(separatedBy: "\n")
+            let s = side * Self.peekSideRatio
+            let m = side * 0.06
+            let k = Self.widest(lines, size: 100) / 100
+            let hk = 0.75 + 1.05 * CGFloat(lines.count - 1)
+            let size = min(side * 0.28, (s - 2 * m) * 0.92 / (k + hk))
+            l.fontSize = size
+            l.font = NSFont.boldSystemFont(ofSize: size)
+            let h = size * 1.2 * CGFloat(lines.count)
+            l.frame = NSRect(x: m - size * 0.1, y: m - size * 0.25, width: k * size + size * 0.2, height: h)
             l.contentsScale = window?.backingScaleFactor ?? 2
         }
         if let peek = peekImageLayer, let shadow = peekShadowLayer, let crease = peekCreaseLayer {
