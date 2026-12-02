@@ -474,7 +474,10 @@ class EmojiAnimator {
     func tickTacoHover(cursorGlobalPoint g: CGPoint) {
         guard !tacos.isEmpty else { return }
         // A taco whose flight ended removed itself from the screen.
-        for taco in tacos where taco.layer.superlayer == nil { taco.panel?.dismiss(); taco.panel = nil }
+        for taco in tacos where taco.layer.superlayer == nil {
+            if taco.hovered { NSCursor.arrow.set() }
+            taco.panel?.dismiss(); taco.panel = nil
+        }
         tacos.removeAll { $0.layer.superlayer == nil }
         guard let screen = Self.builtInScreenFrame() else { return }
         for taco in tacos {
@@ -488,7 +491,12 @@ class EmojiAnimator {
                     guard let self, let taco else { return }
                     self.playTaco(taco)
                 }
-                NSCursor.pointingHand.set()
+                PanelCursor.pinHand()
+            } else if over {
+                // Re-pinned every tick: the window server hands the shape back
+                // to whatever is underneath when the pointer moves, and this
+                // (inactive) app only wins it with SetsCursorInBackground.
+                PanelCursor.pinHand()
             } else if !over, taco.hovered {
                 taco.panel?.dismiss()
                 taco.panel = nil

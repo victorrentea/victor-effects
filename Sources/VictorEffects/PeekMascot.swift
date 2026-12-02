@@ -229,19 +229,21 @@ final class PeekHitPanel: NSPanel {
         // exactly the case where cursor rects are least reliable.
         override func resetCursorRects() { addCursorRect(bounds, cursor: .pointingHand) }
 
-        override func cursorUpdate(with event: NSEvent) { NSCursor.pointingHand.set() }
+        override func cursorUpdate(with event: NSEvent) { PanelCursor.pinHand() }
 
         override func updateTrackingAreas() {
             super.updateTrackingAreas()
             trackingAreas.forEach(removeTrackingArea)
             addTrackingArea(NSTrackingArea(
                 rect: bounds,
-                options: [.cursorUpdate, .mouseEnteredAndExited, .activeAlways],
+                options: [.cursorUpdate, .mouseEnteredAndExited, .mouseMoved, .activeAlways],
                 owner: self
             ))
         }
 
-        override func mouseEntered(with event: NSEvent) { NSCursor.pointingHand.set() }
+        override func mouseEntered(with event: NSEvent) { PanelCursor.pinHand() }
+
+        override func mouseMoved(with event: NSEvent) { PanelCursor.pinHand() }
 
         // Put the plain arrow back by hand: nothing else will, because the
         // panel is not the active app's key window and the mascot can also
