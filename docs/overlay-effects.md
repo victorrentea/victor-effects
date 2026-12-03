@@ -519,6 +519,17 @@ deliberate exception is the siren's alarm overlay (an unbounded toggle — its
 sound loops until explicitly stopped). When adding a new effect, follow this
 rule from the start.
 
+**A stopped GIF ends on the frame it was showing, not on frame 0** (2026-12-03).
+Removing a layer from the stage still fades it out over ~0.25 s, and that fade
+draws the layer's *model* `contents` — for a GIF played as a `contents`
+keyframe animation, the first frame it was seeded with. So the 🙏 brother used
+to finish by flashing his opening pose over the last frame (filmed off a
+standalone repro: frame 0 fading in place of frame ~60). `cancelIfRunning`
+therefore calls `freezeAnimatedContents` first, which copies the presentation's
+`contents` into the model for every layer (and sublayer) animating `contents`,
+with actions off for that copy only. Any new teardown that removes a
+frame-animated layer by hand owes the same pin.
+
 **The log answers "why is X still on screen"** (2026-10-05, after a 🌑 Death
 Star was found parked mid-workshop and nothing in `/tmp/victor-effects.log`
 could say whether it was 8 s or 8 min old). Three lines per effect, none per

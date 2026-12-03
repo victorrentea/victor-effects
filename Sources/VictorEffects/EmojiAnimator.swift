@@ -362,6 +362,7 @@ class EmojiAnimator {
     /// Cancel a running toggleable effect. Returns true if it was running (and got cancelled).
     private func cancelIfRunning(_ key: String, sound: String? = nil) -> Bool {
         if let layer = activeEffects[key] {
+            Self.freezeAnimatedContents(layer)
             layer.removeAllAnimations()
             layer.removeFromSuperlayer()
             activeEffects.removeValue(forKey: key)
@@ -371,6 +372,28 @@ class EmojiAnimator {
             return true
         }
         return false
+    }
+
+    /// Pin every frame-animated layer (a GIF played as a `contents` keyframe
+    /// animation) to the frame on the glass right now. Removing a layer from
+    /// the stage fades it out over ~0.25 s, and that fade draws the MODEL
+    /// value — for a GIF, the frame 0 its layer was seeded with — so without
+    /// this the 🙏 brother ended by flashing his opening pose (Victor,
+    /// 2026-12-03; filmed: frame 0 fading where frame ~60 had been). Actions
+    /// off for the pin only, else `contents` itself crossfades from frame 0.
+    static func freezeAnimatedContents(_ layer: CALayer) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        func pin(_ l: CALayer) {
+            if (l.animationKeys() ?? []).contains(where: {
+                (l.animation(forKey: $0) as? CAPropertyAnimation)?.keyPath == "contents"
+            }), let shown = l.presentation()?.contents {
+                l.contents = shown
+            }
+            l.sublayers?.forEach(pin)
+        }
+        pin(layer)
+        CATransaction.commit()
     }
 
     /// Register a layer as an active toggleable effect, with auto-cleanup after duration.
