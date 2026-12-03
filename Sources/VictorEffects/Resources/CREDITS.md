@@ -22,4 +22,5 @@ quietly when it is missing — see `docs/assets-and-licences.md`.
 | `confetti.mp3` | Freesound, [partypopper.flac](https://freesound.org/people/Streety/sounds/26349/) by Streety, trimmed | CC0 |
 | Clawd's moods (drawn in code, `ClawdMood.swift`) | faces, colours and emotes ported from John Heibel's [ClaudeAnimationBase](https://github.com/JohnHeibel/ClaudeAnimationBase) model sheet | MIT, © 2026 John Heibel |
 | `eye-tower.png` | Wikimedia Commons, [Barad-dûr.svg](https://commons.wikimedia.org/wiki/File:Barad-d%C3%BBr.svg) by Didelile (derivative work: Rondador) — rendered, filled near-black with faint ember lines and cut to its top 56% by `tools/make-eye-tower.py` | CC BY 3.0 |
+| `ladybug-walk.png` | the 🐞 ⌘⌃9 ladybug's walk cycle, drawn in code by `tools/make-ladybug.py` | own work (MIT) |
 | `icon_fx.png` | the menu bar's 𝓯𝔁 drawn large by `tools/make-icon.swift` | own work (MIT) |

@@ -1,7 +1,8 @@
 import XCTest
+import ImageIO
 @testable import VictorEffects
 
-/// 🪲 ⌘⌃9: the beetle's route and timing, without a screen.
+/// 🐞 ⌘⌃9: the ladybug's route and timing, without a screen.
 final class BugWalkTests: XCTestCase {
     /// The Retina in points, as the overlay sees it.
     private let retina = CGRect(x: 0, y: 0, width: 1728, height: 1117)
@@ -66,14 +67,26 @@ final class BugWalkTests: XCTestCase {
         XCTAssertEqual(BugWalk.size(in: retina, sprite: .zero), .zero)
     }
 
-    func testTheStripIsCutIntoThirteenFrames() throws {
-        let ctx = try XCTUnwrap(CGContext(data: nil, width: 13 * 10, height: 12, bitsPerComponent: 8, bytesPerRow: 0,
+    func testTheStripIsCutIntoItsFrames() throws {
+        let n = BugWalk.frameCount
+        let ctx = try XCTUnwrap(CGContext(data: nil, width: n * 10, height: 12, bitsPerComponent: 8, bytesPerRow: 0,
                                           space: CGColorSpaceCreateDeviceRGB(),
                                           bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         let strip = try XCTUnwrap(ctx.makeImage())
         let frames = BugWalk.frames(from: strip)
-        XCTAssertEqual(frames.count, 13)
+        XCTAssertEqual(frames.count, n)
         XCTAssertEqual(frames.first?.width, 10)
         XCTAssertEqual(frames.first?.height, 12)
+    }
+
+    /// The ladybug is our own drawing, so it ships in the bundle: no press of
+    /// ⌘⌃9 may end in a log line on a fresh install. The strip divides evenly
+    /// into `frameCount` frames, or the legs would jitter sideways.
+    func testTheLadybugShipsInTheAppAndDividesIntoItsFrames() throws {
+        let url = try XCTUnwrap(EffectsResources.url(BugWalk.sprite.name, BugWalk.sprite.ext))
+        let source = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
+        let strip = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        XCTAssertEqual(strip.width % BugWalk.frameCount, 0)
+        XCTAssertEqual(BugWalk.frames(from: strip).count, BugWalk.frameCount)
     }
 }

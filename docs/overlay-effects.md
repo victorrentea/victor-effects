@@ -713,21 +713,25 @@ chainsaw, the ECG pulse, the ☕ pot) only get the `▶️ effect` line.
   in, 0.4 s out; silent; a re-press takes it away. No licence, so only in
   `assetsDir/penguin-flag.gif`; without it, a log line. `/test/penguin`, `/test/penguin/stop`,
   `/effect/penguin`.
-- **🪲 Bug walk** (⌘⌃9 → `bug` / `bug/stop`, `BugWalk` + `showBugWalk`,
-  2026-11-19): a beetle walks across the Retina with its legs going and stops where Victor pointed.
+- **🐞 Bug walk** (⌘⌃9 → `bug` / `bug/stop`, `BugWalk` + `showBugWalk`,
+  2026-11-19; a **ladybug** since 2026-12-03): a ladybug walks across the Retina with its legs going
+  and stops where Victor pointed.
   He dragged three boxes on a 3456×2234 capture (*"walk from somewhere here, somewhere here, to
   somewhere here"*): it **starts** in a random point of the small box low on the right, **ends** in
   the box up on the left, and the curve's control point is drawn from the big box between them — a
   fresh arc each press, and a quadratic curve never leaves the triangle of its points, so the walk
-  stays on the screen. The picture is `assetsDir/bug-walk.png`, 13 frames side by side (a GIPHY GIF
-  of a beetle walking in place, 100 ms a frame, licence unknown so it stays out of the repo),
-  cut out by `tools/make-bug-walk.py`: white → alpha, the soft shadow kept as translucent black so
-  it reads on a dark editor, the body's interior opaque. The legs loop (`contents` keyframes,
-  discrete) for exactly the length of the walk; position follows the path with `.rotateAuto` on an
-  outer layer, while the sprite inside is turned once by -132.5° (the body's axis in the GIF points
-  up-left) so its head leads. 170 pt/s, clamped to 2.5–9 s; 0.25 s fade in, 0.9 s standing still at
-  the end, 0.6 s fade out. Silent. A re-press while it walks takes it away. Without the strip: a log
-  line. `/test/bug`, `/test/bug/stop`, `/effect/bug`.
+  stays on the screen. Until 2026-12-03 it was a 🪲 beetle cut out of a GIPHY GIF (`assetsDir/bug-walk.png`);
+  Victor then asked for *"something happier … a ladybug walking on the screen, it's red, more
+  visible"*. The picture is now `Resources/ladybug-walk.png`, **own work** drawn by
+  `tools/make-ladybug.py` (so it ships in the app): seen from above, head to the right, red shell with
+  seven spots, 8 frames of a tripod gait (left-front, right-middle, left-back push while the other
+  three swing), 45 ms a frame. Under it a light rim (its black legs on a black slide) and a soft
+  shadow (on a white page). The legs loop (`contents` keyframes, discrete) for exactly the length of
+  the walk; position follows the path with `.rotateAuto` on an outer layer; the head already points
+  along +x, so the sprite needs no turn (`spriteHeading` 0, the beetle's was 132.5°). 15% of the
+  screen's height, 120 pt/s (a stroll — at that speed and cadence a planted foot does not slide),
+  clamped to 2.5–9 s; 0.25 s fade in, 0.9 s standing still at the end, 0.6 s fade out. Silent. A
+  re-press while it walks takes it away. `/test/bug`, `/test/bug/stop`, `/effect/bug`.
 - **👁️ Eye of the Tower** (⌘⌃7 → `eye` / `eye/stop`, `EyeTower` + `showEyeTower`,
   2026-11-20): *"the eye of the tower of Mordor … no sound, just some light falling on the ground and
   looking for stuff"*. A dark tower rises out of the bottom edge of the Retina on the left (Victor's box,

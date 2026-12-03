@@ -69,7 +69,7 @@ final class EffectsHotkeyTap {
     ///   ⌃⌘Q Lock Screen, as it did in Victor Mac — and with this app quit the
     ///   Mac locks on it again.
     /// - U 🐘 elephant, I 🐼 panda (the twins, one hand position), O 🤖 Opus head.
-    /// - 0 ✨ Fable, 9 🪲 beetle, 8 🔥 grilled, 7 👁️ Eye of the Tower,
+    /// - 0 ✨ Fable, 9 🐞 ladybug, 8 🔥 grilled, 7 👁️ Eye of the Tower,
     ///   6 ⚡ unlimited power, 5 🐧 penguin waving a flag (2026-11-27),
     ///   - 😇 Inarius (on 5 until 2026-11-27).
     static let desktopEffectKeys: [CGKeyCode: String] = [

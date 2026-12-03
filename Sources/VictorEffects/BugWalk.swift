@@ -1,8 +1,9 @@
 import CoreGraphics
 import Foundation
 
-/// 🪲 ⌘⌃9 (2026-11-19, keyed in `victor-mac`): a beetle walks across the
-/// projected Retina, legs going the whole way, and stops where Victor pointed.
+/// 🐞 ⌘⌃9 (2026-11-19 as a 🪲 beetle, a ladybug since 2026-12-03; keyed in
+/// `victor-mac`): a ladybug walks across the projected Retina, legs going the
+/// whole way, and stops where Victor pointed.
 ///
 /// Victor's brief, dictated over four screenshots of the Retina: *"have this walk
 /// from somewhere here, somewhere here, to somewhere here"* — three boxes dragged
@@ -13,32 +14,37 @@ import Foundation
 /// inside start ∪ route ∪ end (a quadratic curve never leaves the triangle of its
 /// three points).
 ///
-/// The picture is `assetsDir/bug-walk.png`, a strip of 13 frames (a 1.3 s walk
-/// cycle in place) cut out of a GIPHY GIF Victor copied off Google Images —
-/// licence unknown, so it stays out of the repo. `tools/make-bug-walk.py` turns
-/// the white background into alpha and keeps the soft shadow as translucent
-/// black, so it reads on a dark editor as well as on a slide. The legs loop
-/// for as long as the walk lasts; the GIF itself does not move, the layer does.
+/// The picture is `Resources/ladybug-walk.png`, own work drawn by
+/// `tools/make-ladybug.py`: 8 frames of a tripod-gait step cycle seen from above,
+/// head to the right. It replaced a GIPHY beetle (2026-12-03, Victor: *"something
+/// happier … a ladybug walking on the screen, it's red, more visible"*), and being
+/// ours it ships in the app instead of waiting in `assetsDir`. A light rim and a
+/// soft shadow under it keep its black legs readable on a black slide and on a
+/// white page alike. The legs loop for as long as the walk lasts; the strip itself
+/// walks in place, the layer does the travelling.
 ///
 /// Everything here is arithmetic, tested without a screen (`BugWalkTests`).
 enum BugWalk {
     /// Key in `activeEffects`, and the name `fireEffect` answers to.
     static let effectName = "bug"
-    static let spriteName = "bug-walk.png"
-    static let frameCount = 13
-    /// The GIF's own 100 ms per frame.
-    static let frameDuration: Double = 0.1
-    /// Where the beetle's head points in the strip, as an angle in AppKit's
-    /// y-up space: up-left, measured as the principal axis of its body
-    /// (`tools/make-bug-walk.py` prints it). The sprite is turned by minus this
-    /// so its head points along +x, which is what `.rotateAuto` steers.
-    static let spriteHeading: CGFloat = 132.5 * .pi / 180
-    /// Its height on the screen: 1.5× the first edition's 0.085 (2026-11-20,
-    /// Victor: the room should see it without looking for it).
-    static let heightShare: CGFloat = 0.1275
-    /// Points per second. A beetle, not a cockroach: it should take a few
+    /// `Resources/ladybug-walk.png` (`EffectsResources.url`, so an
+    /// `assetsDir/ladybug-walk.png` dropped in would win).
+    static let sprite = (name: "ladybug-walk", ext: "png")
+    static let frameCount = 8
+    /// One step cycle in 0.36 s: a ladybug's legs flicker. With `speed` this
+    /// keeps a planted foot from visibly sliding (stride ≈ body speed × half a cycle).
+    static let frameDuration: Double = 0.045
+    /// Where the head points in the strip, as an angle in AppKit's y-up space.
+    /// The ladybug is drawn head-right, which is already the +x `.rotateAuto`
+    /// steers (the beetle before it looked up-left and needed 132.5°).
+    static let spriteHeading: CGFloat = 0
+    /// Its height on the screen — the sprite's height, legs included, so the
+    /// red shell is ~60% of it. The beetle's 0.1275 (2026-11-20, Victor: the room
+    /// should see it without looking for it), a bit more for the legs' margin.
+    static let heightShare: CGFloat = 0.15
+    /// Points per second. A stroll, not a scurry: it should take a few
     /// seconds to cross, long enough for the room to notice it.
-    static let speed: CGFloat = 170
+    static let speed: CGFloat = 120
     static let minWalk: Double = 2.5
     static let maxWalk: Double = 9
     static let fadeIn: Double = 0.25

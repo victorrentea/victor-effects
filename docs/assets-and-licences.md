@@ -72,8 +72,6 @@ a CC BY take, `pray-hymn-long.mp3`, started shipping in Resources),
 sound effect" by Paracetamol Sounds, played once per claw — silent claws without it),
 `small-dog.gif` (🐕 #44, 2026-10-26: Maresch&Sturm's Dribbble shot "Basti is barking",
 BiRefNet-matted and re-timed to bark on the clip, `docs/overlay-effects.md`),
-`bug-walk.png` (🪲 ⌘⌃9, 2026-11-19: 13 frames of a GIPHY beetle GIF Victor copied off Google
-Images, cut out by `tools/make-bug-walk.py`, licence unknown — no beetle without it),
 `eye-tower.mp3` (👁️ ⌘⌃7, 2026-11-20: the first 20 s of the YouTube upload "The one ring theme"
 (Dw6BCAZqkaQ, Victor's pick), Howard Shore's film score, faded and loudness-normalised — a silent eye without it),
 `eye-fire.png` + `eye-fire.json` (👁️ ⌘⌃7, 2026-11-27: makeagif.com's "The Eye of Sauron (Free Stock

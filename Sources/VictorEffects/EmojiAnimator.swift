@@ -3392,17 +3392,17 @@ class EmojiAnimator {
         alphaClipPlayers[effect] = nil
     }
 
-    // MARK: - 🪲 Bug walk (⌃⌘9, 2026-11-19)
+    // MARK: - 🐞 Bug walk (⌃⌘9, 2026-11-19; a ladybug since 2026-12-03)
 
-    /// A beetle walks from the low right of the screen to the upper left along a
+    /// A ladybug walks from the low right of the screen to the upper left along a
     /// fresh arc each press, its legs looping the whole way, rests a moment and
     /// fades (`BugWalk`). Silent. A re-press while it walks takes it away.
     func showBugWalk() {
         if cancelIfRunning(BugWalk.effectName) { return }
-        guard let url = EffectsConfig.shared.assetURL(BugWalk.spriteName),
+        guard let url = EffectsResources.url(BugWalk.sprite.name, BugWalk.sprite.ext),
               let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let strip = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
-            overlayError("\(BugWalk.spriteName) not in \(EffectsConfig.shared.assetsDir.path)")
+            overlayError("\(BugWalk.sprite.name).\(BugWalk.sprite.ext) missing from the app bundle")
             return
         }
         let frames = BugWalk.frames(from: strip)
