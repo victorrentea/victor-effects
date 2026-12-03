@@ -3,7 +3,7 @@ import AVFoundation
 import ImageIO
 import QuartzCore
 
-/// 🌊 Tile 55b (`55b_tsunami.mp3`, folded under #55 Star Wars): **a wall of
+/// 🌊 Tile 54b (`54b_tsunami.mp3`, folded under #54 piano; under #55 until 2026-12-03): **a wall of
 /// water sweeps the screen left to right and leaves it washed clean** — the text gone, the background a blurred grey
 /// ghost of itself (2026-10-30, Victor: *"un tsunami să mă măture ecranul și
 /// să-mi curețe textul, să lase fundalul cumva gri … un val mare să rupă tot"*).
@@ -24,7 +24,7 @@ import QuartzCore
 /// lip crosses the glass (`frontEnters` … + `frontCrosses`). Re-cut the clip
 /// and those two numbers move with it.
 enum Tsunami {
-    static let sound = "55b_tsunami.mp3"
+    static let sound = "54b_tsunami.mp3"
     /// The clip's length when the file cannot be read.
     static let fallbackClip: Double = 7.3
     /// The lip touches the left edge this long after the press…

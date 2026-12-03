@@ -10140,7 +10140,7 @@ class EmojiAnimator {
         _ = cancelIfRunning("star-wars", sound: "55_star_wars.mp3")
     }
 
-    // MARK: - 🌊 Tsunami (tile 55b, under #55) — the art is `Tsunami`
+    // MARK: - 🌊 Tsunami (tile 54b, under #54) — the art is `Tsunami`
 
     /// The screen is torn off by a breaker and left washed grey. Silent: the
     /// clip is the tablet's, routed. A re-press while it runs ends it.

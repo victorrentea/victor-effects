@@ -382,7 +382,7 @@ final class ThumbnailPanelCursorTests: XCTestCase {
               let doc = TilesManifest.parse(data), !doc.tiles.isEmpty else {
             throw XCTSkip("no tiles.json under soundsDir — tablet assets not on this machine")
         }
-        // Both layers: the 🌊 tsunami (55b) is the first effect that lives on an
+        // Both layers: the 🌊 tsunami (54b) is the first effect that lives on an
         // `under` tile, and the catalogue does not care which layer a tile is on.
         let both = doc.tiles + doc.tiles.compactMap(\.under)
         let starred = Set(both.filter { TileView.desktopEffect(for: $0) != nil }.map(\.asset))

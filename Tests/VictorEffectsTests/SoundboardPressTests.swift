@@ -84,12 +84,12 @@ final class SoundboardPressTests: XCTestCase {
     /// cell on the other layer stops the one running there, starts nothing.
     func testTheTileUnderARunningOneStopsItInsteadOfStarting() {
         let starWars = Tile(n: 55, asset: "55_star_wars.mp3", image: "tiles/sfx_55.jpg")
-        let tsunami = Tile(n: 55, asset: "55b_tsunami.mp3", image: "tiles/sfx_55b.jpg")
+        let cyborg = Tile(n: 55, asset: "55b_cyborg.mp3", image: "tiles/sfx_55b.jpg")
         press.press(joker)
         press.press(starWars)
         router.paths.removeAll()
 
-        press.press(tsunami)
+        press.press(cyborg)
 
         XCTAssertEqual(router.paths, ["/sound/stop/55_star_wars.mp3"])
         XCTAssertEqual(press.playingTiles, [joker])
