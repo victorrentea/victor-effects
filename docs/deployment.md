@@ -26,8 +26,11 @@ load-bearing:
   `EffectsConfig.soundsDir`, so a changed sound needs no rebuild and no symlink
   ever reaches `.build`.
 - **The icon** is `Sources/VictorEffects/Resources/icon_fx.png` — the menu bar's own 𝓯𝔁
-  drawn large on a rounded square by `tools/make-icon.swift` (own artwork, 2026-10-14;
-  it used to be Apple's 💥 glyph, which is Apple's art) — through `sips` + `iconutil`.
+  drawn large by `tools/make-icon.swift` (own artwork, 2026-10-14; it used to be Apple's 💥
+  glyph, which is Apple's art) — through `sips` + `iconutil`. Since 2026-12-04 the glyph
+  carries the purple → orange itself and sits on the graphite tile shared by Insomnia, Mic,
+  Mirror and Net. A tile there must be: macOS 26 shrinks a borderless icon into a grey
+  tile of its own.
 - **`Bundle.module` is deliberately *not* copied into the `.app`.** The
   generated resource accessor resolves it from an **absolute** `.build/…`
   path. Anything placed at the `.app` root, outside `Contents/`, counts as

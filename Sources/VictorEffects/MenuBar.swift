@@ -25,7 +25,7 @@ import Foundation
 final class MenuBar: NSObject, NSMenuDelegate {
     /// Rewritten in place by `build-app.sh` before every release build, so the
     /// Version row always says which binary is actually running.
-    static let BUILD_TIME = "Dec 1, 13:31"
+    static let BUILD_TIME = "Dec 4, 22:20"
 
     // MARK: callbacks (AppDelegate wires them)
 
