@@ -194,3 +194,46 @@ final class GrenadeShardCropTests: XCTestCase {
         XCTAssertNil(GrenadeToss.crop(shot, to: CGRect(x: 200, y: 200, width: 5, height: 5), of: bounds))
     }
 }
+
+/// 📝 "slop grenade", pinned in the hole like a dictionary entry.
+final class GrenadeDictionaryNoteTests: XCTestCase {
+    private let screen = CGRect(x: 0, y: 0, width: 1728, height: 1117)
+
+    func testItIsTheFirstSentenceOfTheVideosDefinition() {
+        XCTAssertEqual(GrenadeToss.slopTerm, "slop grenade")
+        XCTAssertTrue(GrenadeToss.slopDefinition.hasPrefix("When you let AI produce the work"))
+        XCTAssertEqual(GrenadeToss.slopDefinition.filter { $0 == "." }.count, 1, "one sentence")
+    }
+
+    func testTheGrenadeWaitsForTheNote() {
+        XCTAssertGreaterThanOrEqual(GrenadeToss.totalDuration, GrenadeToss.noteEnd)
+        XCTAssertGreaterThan(GrenadeToss.noteAfterBlast, 0.3, "after the white-hot core")
+    }
+
+    func testTheNoteIsDrawnAndFitsTheHole() {
+        let c = CGPoint(x: 864, y: 560)
+        let rh = GrenadeToss.holeRadius(at: c, in: screen)
+        let note = GrenadeToss.makeDictionaryNote(at: c, holeRadius: rh, in: screen, scale: 2, poop: false)
+        XCTAssertNotNil(note)
+        let size = note!.bounds.size
+        XCTAssertLessThan(hypot(size.width, size.height) / 2, rh, "inside the hole it was made for")
+        XCTAssertTrue(screen.contains(note!.frame))
+        XCTAssertNotNil(note!.animation(forKey: "fade"))
+        XCTAssertNotNil(note!.animation(forKey: "pop"))
+        if let png = try? NSBitmapImageRep(cgImage: note!.contents as! CGImage).representation(using: .png, properties: [:]) {
+            try? png.write(to: URL(fileURLWithPath: NSTemporaryDirectory() + "slop-grenade-note.png"))
+        }
+    }
+
+    func testAtTheEdgeTheNoteStaysOnTheScreenAndOnA💩GrenadeItSitsLower() {
+        let corner = CGPoint(x: 10, y: 10)
+        let rh = GrenadeToss.holeRadius(at: corner, in: screen)
+        let n = GrenadeToss.makeDictionaryNote(at: corner, holeRadius: rh, in: screen, scale: 2, poop: false)!
+        XCTAssertTrue(screen.contains(n.frame))
+        let mid = CGPoint(x: 864, y: 560)
+        let rm = GrenadeToss.holeRadius(at: mid, in: screen)
+        let plain = GrenadeToss.makeDictionaryNote(at: mid, holeRadius: rm, in: screen, scale: 2, poop: false)!
+        let poop = GrenadeToss.makeDictionaryNote(at: mid, holeRadius: rm, in: screen, scale: 2, poop: true)!
+        XCTAssertLessThan(poop.position.y, plain.position.y)
+    }
+}

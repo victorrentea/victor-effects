@@ -1,22 +1,19 @@
 import AppKit
 
 /// ✋ Tile #35 (`35_cant_touch_this.mp3`, MC Hammer): **the pointer IS a stop
-/// hand, and a click stamps one where it lands** (2026-10-30, Victor: *"dacă
-/// apăs cu mouse-ul o să lase în urmă semnul acesta … clipește de trei ori unde
-/// am lăsat, plus unde e mouse-ul meu"*).
+/// hand**, the real cursor is hidden and the sign rides the mouse, centred on it.
 ///
-/// - The real cursor is hidden and the sign rides the mouse, centred on it.
-/// - Every click is **taken from the app underneath** — the joke is that the
-///   desktop can't be touched — and leaves a copy of the sign on that spot.
-/// - **The sign on the pointer stays lit while it is carried** (Victor,
-///   2026-11-04: *"să nu clipească decât după ce l-am așezat"*): a blinking
-///   pointer loses you where it is. Only a placed sign blinks.
-/// - **The stamped signs blink on the song**, in unison: one blink per two
-///   beats, lit on the heavy beat — the odd beats, where the bass lands
-///   (Victor, 2026-10-31: *"să clipească mai lent și în ritmul melodiei. Cele
-///   pe care le plasez apăsând mouse-ul"*). One repeating animation with ONE
-///   absolute `beginTime` on every layer, so a sign stamped later joins the
-///   same phase.
+/// - **The hand blinks with the song** (Victor, 2026-12-09): it stays lit for as
+///   long as "Can't touch this" is being sung (three times in the clip,
+///   `phraseWindows`), and once the "ta na na na" beat drops it blinks on it —
+///   lit on the heavy beats, one blink per two beats, as the stamps did on
+///   2026-10-31. One keyframe animation over the whole clip with ONE absolute
+///   `beginTime` (when the clip is heard), so the blink cannot drift from the song.
+/// - **The wheel sizes it** (same day, replacing the click stamps): scroll up =
+///   bigger, down = smaller, from its drawn size (the minimum) up to 3×. Every
+///   run starts at the drawn size again.
+/// - **No more stamps**: a click is still *taken from the app underneath* — the
+///   joke is that the desktop can't be touched — but leaves nothing behind.
 /// - Lives for the clip, Escape ends it early, a re-press or stop-all too.
 ///
 /// The picture is the lit frame of Wikimedia's *Blinking Stop hand.gif*
@@ -39,44 +36,79 @@ final class CantTouchThisSession {
     /// re-cut clip needs these measured again.
     static let beatPeriod: Double = 0.451
     static let firstBeat: Double = 0.355
-    /// The share of each blink the sign is lit, starting ON the beat.
-    static let litFraction: Double = 0.5
-    /// A stamped sign blinks once per this many beats: lit one beat, dark the
-    /// next (2026-10-31: one blink a beat read as frantic on the desktop).
-    static let stampBeatsPerBlink = 2
+    /// A blink on the beat lasts this many beats: lit one beat, dark the next
+    /// (2026-10-31: one blink a beat read as frantic on the desktop).
+    static let beatsPerBlink = 2
     /// The first heavy beat: sampled on the grid, the sub-150 Hz energy is
     /// 2–4× higher on the odd beats (0.81, 1.71, 2.61 … s) than on the even
-    /// ones, so a stamp is lit on those and dark on the light ones between.
-    static let stampFirstBeat: Double = firstBeat + beatPeriod
-    /// Ceiling on stamps, for a stuck button: past it the oldest goes.
-    static let maxStamps = 60
+    /// ones, so the hand is lit on those and dark on the light ones between.
+    static let heavyFirstBeat: Double = firstBeat + beatPeriod
+    /// Where Hammer sings "Can't touch this", from the caption timing
+    /// (`tools/caption-words.json`: first word 0.06 / 3.71 / 7.33 s, last word
+    /// 0.47 / 4.17 / 7.78 s, plus the word's tail). The hand is lit through each
+    /// of them whatever the beat does.
+    static let phraseWindows: [ClosedRange<Double>] = [0.0...0.80, 3.60...4.47, 7.25...8.08]
+    /// What the dark half of a blink leaves of the hand: a ghost, so the
+    /// presenter does not lose the pointer while the real cursor is hidden.
+    static let darkOpacity: Float = 0.15
+    /// The wheel's range, as a multiple of the drawn size: never smaller than it
+    /// is drawn, up to three times that.
+    static let minScale: CGFloat = 1
+    static let maxScale: CGFloat = 3
+    /// One wheel notch.
+    static let scaleStep: CGFloat = 1.10
+    /// A trackpad's pixels are summed into notches of this many points.
+    static let pixelsPerNotch: CGFloat = 12
     static let fadeOut: Double = 0.35
     /// The clip's length if it cannot be read from `soundsDir`.
     static let fallbackDuration: Double = 8.9
-    /// Above the fireball's 9 350, so a hand stamped over a fire is seen.
+    /// Above the fireball's 9 350, so a hand over a fire is seen.
     static let zPosition: CGFloat = 9_400
 
-    /// The media time of a beat at or before `now`, given that the clip is
-    /// heard from `clipHeardAt`: any beat of the grid will do as the animation's
-    /// start, and one in the past makes it blink in phase from the first frame.
-    static func beatEpoch(clipHeardAt: CFTimeInterval, now: CFTimeInterval,
-                          firstBeat: Double = firstBeat,
-                          period: Double = beatPeriod) -> CFTimeInterval {
-        let beat = clipHeardAt + firstBeat
-        return beat - (max(0, beat - now) / period).rounded(.up) * period
+    static func clampScale(_ scale: CGFloat) -> CGFloat { min(maxScale, max(minScale, scale)) }
+
+    /// Is the hand lit `t` seconds into the clip? Lit through every phrase, and
+    /// before the first heavy beat (the opening phrase runs into it); after that
+    /// lit on the heavy beats, dark on the light ones.
+    static func isLit(at t: Double) -> Bool {
+        if phraseWindows.contains(where: { $0.contains(t) }) { return true }
+        guard t >= heavyFirstBeat else { return true }
+        let beat = Int(((t - heavyFirstBeat) / beatPeriod).rounded(.down))
+        return beat % beatsPerBlink == 0
     }
 
-    /// Lit on the beat, dark after `litFraction` of the blink, forever.
-    /// Discrete, so each state is a clean on/off like the GIF's, never a
-    /// cross-fade. One blink lasts `beats` beats.
-    static func beatAnimation(beginTime: CFTimeInterval, beats: Int = 1) -> CAKeyframeAnimation {
+    /// The clip cut into runs of the same state: `start` is when it begins.
+    /// Boundaries are the phrase edges and every beat; each run's state is read
+    /// at its middle, then equal neighbours are merged.
+    static func litSchedule(duration: Double) -> [(start: Double, lit: Bool)] {
+        var edges: Set<Double> = [0]
+        for w in phraseWindows { edges.insert(w.lowerBound); edges.insert(w.upperBound) }
+        var t = heavyFirstBeat
+        while t < duration { edges.insert(t); t += beatPeriod }
+        let cuts = edges.filter { $0 >= 0 && $0 < duration }.sorted()
+        var out: [(start: Double, lit: Bool)] = []
+        for (i, start) in cuts.enumerated() {
+            let end = i + 1 < cuts.count ? cuts[i + 1] : duration
+            let lit = isLit(at: (start + end) / 2)
+            if out.last?.lit != lit { out.append((start, lit)) }
+        }
+        return out
+    }
+
+    /// The whole blink as one discrete keyframe animation, `duration` long,
+    /// starting at the absolute `beginTime`. Each state is a clean on/off like the
+    /// GIF's, never a cross-fade. `.both` so it holds its first value while the
+    /// clip is still on its way to the speaker.
+    static func beatAnimation(beginTime: CFTimeInterval, duration: Double) -> CAKeyframeAnimation {
+        let schedule = litSchedule(duration: duration)
         let anim = CAKeyframeAnimation(keyPath: "opacity")
-        anim.values = [Float(1), Float(0)]
-        anim.keyTimes = [0, NSNumber(value: litFraction), 1]
+        anim.values = schedule.map { $0.lit ? Float(1) : darkOpacity }
+        anim.keyTimes = schedule.map { NSNumber(value: $0.start / duration) } + [1]
         anim.calculationMode = .discrete
-        anim.duration = beatPeriod * Double(beats)
-        anim.repeatCount = .infinity
+        anim.duration = duration
         anim.beginTime = beginTime
+        anim.fillMode = .both
+        anim.isRemovedOnCompletion = false
         return anim
     }
 
@@ -85,13 +117,14 @@ final class CantTouchThisSession {
     private let hostLayer: CALayer
     private let mousePoint: () -> CGPoint
     private let image: CGImage
-    private let baseSize: CGSize
+    private let drawnSize: CGSize
     private var pointer: CALayer?
-    private var stamps: [CALayer] = []
     private var timer: Timer?
-    /// The stamps' grid, in media time (`beatEpoch`): a heavy beat,
-    /// `stampBeatsPerBlink` apart.
-    private var stampEpoch: CFTimeInterval = 0
+    /// The wheel's size, a multiple of `drawnSize` (`minScale`…`maxScale`).
+    /// A new session starts at `minScale`: the hand comes back at its drawn size
+    /// every time the effect is restarted.
+    private var scale: CGFloat = CantTouchThisSession.minScale
+    private var scrollAccum: CGFloat = 0
     private var hidCursor = false
     private var tap: CFMachPort?
     private var tapSource: CFRunLoopSource?
@@ -112,23 +145,28 @@ final class CantTouchThisSession {
         self.hostLayer = hostLayer
         self.mousePoint = mousePoint
         self.image = image
-        self.baseSize = CGSize(width: Self.signWidth,
-                               height: Self.signWidth * CGFloat(image.height) / CGFloat(image.width))
+        self.drawnSize = CGSize(width: Self.signWidth,
+                                height: Self.signWidth * CGFloat(image.height) / CGFloat(image.width))
+    }
+
+    /// The box the hand is drawn in now: the drawn size times the wheel's scale.
+    private var currentSize: CGSize {
+        CGSize(width: drawnSize.width * scale, height: drawnSize.height * scale)
     }
 
     func start(duration: Double, heardIn: Double = 0) {
         let now = CACurrentMediaTime()
-        stampEpoch = Self.beatEpoch(clipHeardAt: now + heardIn, now: now,
-                                    firstBeat: Self.stampFirstBeat,
-                                    period: Self.beatPeriod * Double(Self.stampBeatsPerBlink))
         let sign = makeSign()
-        EmojiAnimator.fitPointerSprite(sign, base: baseSize)
+        EmojiAnimator.fitPointerSprite(sign, base: currentSize)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         sign.position = mousePoint()
         hostLayer.addSublayer(sign)
         CATransaction.commit()
         pointer = sign
+        // The blink is the clip's, from the moment the clip is HEARD.
+        sign.add(Self.beatAnimation(beginTime: sign.convertTime(now + heardIn, from: nil), duration: duration),
+                 forKey: "beat")
 
         EmojiAnimator.armBackgroundCursorHiding()
         NSCursor.hide()
@@ -140,7 +178,7 @@ final class CantTouchThisSession {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             sign.position = self.mousePoint()
-            EmojiAnimator.fitPointerSprite(sign, base: self.baseSize)
+            EmojiAnimator.fitPointerSprite(sign, base: self.currentSize)
             CATransaction.commit()
         }
         startInputCapture()
@@ -154,7 +192,7 @@ final class CantTouchThisSession {
 
     private func makeSign() -> CALayer {
         let layer = CALayer()
-        layer.bounds = CGRect(origin: .zero, size: baseSize)
+        layer.bounds = CGRect(origin: .zero, size: drawnSize)
         layer.anchorPoint = CGPoint(x: 0.5, y: 0.5)
         layer.contents = image
         layer.contentsGravity = .resizeAspect
@@ -162,30 +200,12 @@ final class CantTouchThisSession {
         return layer
     }
 
-    /// Blink on the song's heavy beats. The same absolute start on every
-    /// stamp, so they are in unison however late each one arrived.
-    private func keepTheBeat(_ layer: CALayer) {
-        layer.add(Self.beatAnimation(beginTime: layer.convertTime(stampEpoch, from: nil),
-                                     beats: Self.stampBeatsPerBlink),
-                  forKey: "beat")
-    }
-
-    /// A click: a sign stays where the pointer's was, blinking on the heavy
-    /// beats with the other stamps.
-    private func stamp() {
-        guard let pointer else { return }
-        let sign = makeSign()
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        sign.position = pointer.position
-        // Glued to the desktop like the planted fires: drawn at its unzoomed
-        // size, so under ⌥-scroll zoom it grows with what it was stamped on.
-        hostLayer.insertSublayer(sign, below: pointer)
-        CATransaction.commit()
-        keepTheBeat(sign)
-        stamps.append(sign)
-        if stamps.count > Self.maxStamps { stamps.removeFirst().removeFromSuperlayer() }
-        effectsInfo("✋ stamp #\(stamps.count) at \(Int(sign.position.x)),\(Int(sign.position.y))")
+    /// The wheel: `notches` > 0 grows the hand, < 0 shrinks it, within
+    /// `minScale`…`maxScale`. Bounds, not transform, so `fitPointerSprite` keeps
+    /// owning the size under screen zoom; the 60 Hz timer applies it.
+    private func resize(byNotches notches: Int) {
+        guard notches != 0 else { return }
+        scale = Self.clampScale(scale * pow(Self.scaleStep, CGFloat(notches)))
     }
 
     /// Idempotent: Escape, the clip's end, the tablet's stop, a re-press and
@@ -195,8 +215,7 @@ final class CantTouchThisSession {
         ended = true
         timer?.invalidate(); timer = nil
         stopInputCapture()
-        let layers = stamps + [pointer].compactMap { $0 }
-        stamps = []
+        let layers = [pointer].compactMap { $0 }
         pointer = nil
 
         let teardown = { [weak self] in
@@ -233,6 +252,7 @@ final class CantTouchThisSession {
             | CGEventMask(1 << CGEventType.leftMouseDown.rawValue)
             | CGEventMask(1 << CGEventType.leftMouseDragged.rawValue)
             | CGEventMask(1 << CGEventType.leftMouseUp.rawValue)
+            | CGEventMask(1 << CGEventType.scrollWheel.rawValue)
         let refcon = Unmanaged.passUnretained(self).toOpaque()
         let callback: CGEventTapCallBack = { _, type, event, refcon in
             guard let refcon else { return Unmanaged.passUnretained(event) }
@@ -253,13 +273,22 @@ final class CantTouchThisSession {
                 }
                 return nil
             }
+            if type == .scrollWheel {
+                // ⌘-scroll (terminal font zoom) and ⌥-scroll (screen zoom) keep
+                // working: the wheel is ours only when it is bare.
+                if event.flags.contains(.maskCommand) || event.flags.contains(.maskAlternate) {
+                    return Unmanaged.passUnretained(event)
+                }
+                session.handleScroll(event)
+                return nil   // consume: the hand is being sized, not the app below scrolled
+            }
             let phase: EmojiAnimator.MinigunMousePhase = type == .leftMouseDown ? .down
                 : type == .leftMouseUp ? .up : .dragged
             switch EmojiAnimator.minigunMouseDecision(phase, armed: session.pointer != nil,
                                                       swallowingPress: session.swallowingPress) {
             case .pullTrigger:
+                // Taken, and nothing left behind: the desktop can't be touched.
                 session.swallowingPress = true
-                session.stamp()
                 return nil
             case .releaseTrigger:
                 session.swallowingPress = false
@@ -276,7 +305,7 @@ final class CantTouchThisSession {
         guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap,
                                           options: .defaultTap, eventsOfInterest: mask,
                                           callback: callback, userInfo: refcon) else {
-            overlayError("✋ could not install the click tap (Accessibility?) — clicks won't stamp")
+            overlayError("✋ could not install the click tap (Accessibility?) — the wheel and Esc won't reach the hand")
             return
         }
         let src = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
@@ -286,11 +315,27 @@ final class CantTouchThisSession {
         tapSource = src
     }
 
+    /// Runs on the main run loop (the tap's source lives there). A mouse wheel
+    /// is a notch per event; a trackpad's pixels are summed into notches.
+    fileprivate func handleScroll(_ event: CGEvent) {
+        var notches = 0
+        if event.getIntegerValueField(.scrollWheelEventIsContinuous) != 0 {
+            scrollAccum += CGFloat(event.getDoubleValueField(.scrollWheelEventPointDeltaAxis1))
+            while scrollAccum >= Self.pixelsPerNotch { notches += 1; scrollAccum -= Self.pixelsPerNotch }
+            while scrollAccum <= -Self.pixelsPerNotch { notches -= 1; scrollAccum += Self.pixelsPerNotch }
+        } else {
+            let dy = event.getDoubleValueField(.scrollWheelEventDeltaAxis1)   // + up, - down
+            if dy > 0 { notches = 1 } else if dy < 0 { notches = -1 }
+        }
+        resize(byNotches: notches)
+    }
+
     private func stopInputCapture() {
         if let tap { CGEvent.tapEnable(tap: tap, enable: false); CFMachPortInvalidate(tap) }
         if let tapSource { CFRunLoopRemoveSource(CFRunLoopGetMain(), tapSource, .commonModes) }
         tap = nil
         tapSource = nil
         swallowingPress = false
+        scrollAccum = 0
     }
 }

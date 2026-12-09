@@ -1390,6 +1390,18 @@ chainsaw, the ECG pulse, the ☕ pot) only get the `▶️ effect` line.
   - Press-driven and self-terminating (`trackEffect`); the blast and the crack are scheduled
     behind an identity check on the effect's container, so a stop-all or a re-press cancels
     whatever has not happened yet, and both stops name the boom and the glass.
+  - **📝 "slop grenade", pinned in the hole like a dictionary entry** (2026-12-09, Victor: *"în
+    gaura care apare se pune acest 'slop grenade', ca o definiție, ca un extract de dicționar, cu
+    o umbră mică în spate, ca un post-it"*; `SlopGrenadeNote.swift`, on #87 and 87b). A cream
+    post-it with a darker sticky strip, a small shadow down-right and a slight tilt: the term in
+    bold serif with *n.*, a hairline, and the **first sentence of the definition on the tablet's
+    "Slop Grenade" video** (`victor-mac/videos/slopGrenade.mp4`): *"When you let AI produce the
+    work and pass it on without adding any value (including checking it)."* About 1.25 hole radii
+    wide (280–520 pt), clamped onto the screen, centred on the blast. Slapped on 0.55 s after the
+    blast (1.5× → 1×, a small overshoot), held 4.5 s so the sentence can be read, 0.5 s fade — it
+    **outlives the glass**, so `totalDuration` now also waits for `noteEnd` (≈ 7 s from the
+    press, was 4.65). On 87b the 💩 sits on the hole's middle, so the note is stuck lower, on
+    the hole's floor. `GrenadeDictionaryNoteTests` draws it to `slop-grenade-note.png` in `$TMPDIR`.
   - **💩 87b, the same grenade full of shit** (layer B under #87, `87b_poop_grenade.mp3` →
     `poop-grenade`, `showGrenade(poop: true)`, `GrenadeToss.makePoopSplatter` in
     `PoopGrenade.swift`, 2026-11-13; Victor: "the same grenade, but then sprawling shit all
@@ -1593,31 +1605,37 @@ chainsaw, the ECG pulse, the ☕ pot) only get the `▶️ effect` line.
     `/test/chainsaw/stop` and `/effect/chainsaw` drive it, now with the engine noise.
 
 - **✋ Can't touch this** (tile #35 `35_cant_touch_this.mp3` → `cant-touch-this` /
-  `cant-touch-this/stop`, `CantTouchThisSession`, 2026-10-30, Victor: *"dacă apăs cu
-  mouse-ul o să lase în urmă semnul acesta … clipește de trei ori unde am lăsat, plus unde
-  e mouse-ul meu"*). The pointer becomes a red **stop sign with a raised hand** (120 pt,
-  centred on the pointer; real cursor hidden, `fitPointerSprite` under zoom). **Every left
-  click is taken from the app underneath** — the desktop can't be touched — and stamps a
-  copy of the sign on that spot, glued to the desktop. **The sign on the pointer stays lit
-  while it is carried; only a placed one blinks** (2026-11-04, *"să nu clipească decât după
-  ce l-am așezat"*). **The stamped signs blink on the song's beat, in unison** (2026-10-30,
-  *"vreau să clipească în ritmul muzicii"*), discrete. The grid was measured off the mp3
-  (librosa: 133 BPM → `beatPeriod` 0.451 s, `firstBeat` 0.355 s; re-measure if the clip is
-  re-cut) and is anchored to when the clip is **heard** — `EffectsEngine.heardIn`, the
-  captions' BT silence + speaker latency, 0 when the tablet plays it itself. One repeating
-  animation with one absolute `beginTime` on every layer, so a sign stamped later joins the
-  same phase. They blink at half the beat (2026-10-31, *"să clipească mai lent și în ritmul
-  melodiei. Cele pe care le plasez apăsând mouse-ul"*): one blink per two beats
-  (`stampBeatsPerBlink`, 0.9 s), lit on the **heavy** beats — sampled on the grid, the
-  sub-150 Hz energy is 2–4× higher on the odd beats (0.81, 1.71, 2.61 … s) — dark on the
-  light ones. The tap is the
-  AK-47's rule (`minigunMouseDecision`), Esc puts it away. Lives for the clip (8.9 s, read
-  off the file, from when it is heard), then fades out in 0.35 s; re-press, the tablet's stop and stop-all end it
-  too. Lives outside `activeEffects` (hidden cursor + tap), so `stopAllActiveEffects` and
-  `stopEffect(named:)` tear it down by name and `isAnythingRunning` asks for it. The
-  picture is the lit frame of Wikimedia's *Blinking Stop hand.gif* (CC BY-SA 3.0,
-  shipped as `Resources/stop-hand.png`); its own 1 s blink knows nothing of the song.
-  `/test/cant-touch-this`, `/effect/cant-touch-this`.
+  `cant-touch-this/stop`, `CantTouchThisSession`, 2026-10-30). The pointer becomes a red
+  **stop sign with a raised hand** (120 pt, centred on the pointer; real cursor hidden,
+  `fitPointerSprite` under zoom). **Every left click is taken from the app underneath** — the
+  desktop can't be touched — and **leaves nothing behind** (the click stamps were dropped on
+  2026-12-09: *"să nu mai le las în urmă apăsând"*).
+  - **The hand blinks with the song** (2026-12-09: *"cât timp zice 'Can't touch this', mâna
+    trebuie să rămână activă … când începe 'ta na na na', să clipească în ritmul beat-ului"*).
+    Lit through each of the three "Can't touch this" (`phraseWindows` 0–0.80, 3.60–4.47,
+    7.25–8.08 s, from the caption timing in `tools/caption-words.json`), and between them
+    lit on the **heavy beats**, one blink per two beats (`beatsPerBlink`, the 2026-10-31 rule:
+    one a beat read as frantic): lit 0.81–1.26, dark 1.26–1.71 … The grid was measured off the
+    mp3 (librosa: 133 BPM → `beatPeriod` 0.451 s, `firstBeat` 0.355 s; re-measure and re-time
+    the windows if the clip is re-cut). The dark half is a **ghost at 15 %**
+    (`darkOpacity`), not 0, so the presenter does not lose the pointer while the real
+    cursor is hidden — set it to 0 for a true blink. **One discrete keyframe animation over
+    the whole clip** (`litSchedule` → `beatAnimation`) with one absolute `beginTime` = when the
+    clip is **heard** (`EffectsEngine.heardIn`, the captions' BT silence + speaker latency, 0
+    when the tablet plays it itself), so it cannot drift from the song.
+  - **The wheel sizes it** (2026-12-09, in place of the stamps): scroll up = bigger, down =
+    smaller (10 % a notch, trackpad pixels summed into 12 pt notches like the fire's), from
+    the drawn size — the **minimum** — up to **3×** (`minScale`/`maxScale`). Every run starts at
+    the drawn size again (the scale lives in the session, nothing remembers it). ⌘- and
+    ⌥-scroll pass through (terminal font zoom, screen zoom); a bare wheel is consumed while the
+    hand is up.
+  - The tap is the AK-47's rule (`minigunMouseDecision`), Esc puts it away. Lives for the clip
+    (8.9 s, read off the file, from when it is heard), then fades out in 0.35 s; re-press, the
+    tablet's stop and stop-all end it too. Lives outside `activeEffects` (hidden cursor + tap),
+    so `stopAllActiveEffects` and `stopEffect(named:)` tear it down by name and
+    `isAnythingRunning` asks for it. The picture is the lit frame of Wikimedia's *Blinking Stop
+    hand.gif* (CC BY-SA 3.0, shipped as `Resources/stop-hand.png`); its own 1 s blink knows
+    nothing of the song. `/test/cant-touch-this`, `/effect/cant-touch-this`.
 
 - **🔥 Fireball & fires** (tile #11 `11_fire.mp3` → `fire` / `fire/stop`, `showFireCursor`):
   the pointer becomes a **burning sphere of fire**, and every fire on screen is one he put

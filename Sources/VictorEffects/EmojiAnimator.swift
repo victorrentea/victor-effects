@@ -13286,6 +13286,11 @@ class EmojiAnimator {
             let splatter = poop ? GrenadeToss.makePoopSplatter(at: target, holeRadius: holeRadius, in: bounds,
                                                                scale: scale, seed: seed) : nil
             if let splatter { container.addSublayer(splatter) }
+            // The dictionary entry for the joke, stuck in the hole it made.
+            if let note = GrenadeToss.makeDictionaryNote(at: target, holeRadius: holeRadius, in: bounds,
+                                                         scale: scale, poop: poop) {
+                container.addSublayer(note)
+            }
             self.shakeTheWholePicture(fireball: blast, shot: shot)
             for layer in [glass.under, glass.over] + (splatter.map { [$0] } ?? []) {
                 layer.add(BombShake.animation(width: bounds.width), forKey: BombShake.animationKey)
@@ -13995,9 +14000,9 @@ class EmojiAnimator {
     /// For the 🛑 lamp, for the chainsaw's reason: it lives outside `activeEffects`.
     var isCantTouchRunning: Bool { _cantTouch?.isRunning == true }
 
-    /// The pointer becomes a stop sign for the length of the clip; every click
-    /// stamps one and they all blink on the beat. A re-press while it runs puts
-    /// it away. `heardIn`: seconds until the clip reaches the speaker.
+    /// The pointer becomes a stop hand for the length of the clip: lit through
+    /// "Can't touch this", blinking on the beat between, sized by the wheel
+    /// (1×–3×). A re-press while it runs puts it away. `heardIn`: seconds until the clip reaches the speaker.
     func showCantTouchThis(heardIn: Double = 0) {
         if isCantTouchRunning { stopCantTouchThis(); return }
         stopCantTouchThis(fade: 0)   // never leak a previous run's tap/hidden cursor

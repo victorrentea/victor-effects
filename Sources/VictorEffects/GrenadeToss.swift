@@ -49,8 +49,9 @@ enum GrenadeToss {
     static let crackFade: Double = 0.6
     /// The crack runs out from the impact over this long — fast, as glass does.
     static let crackSpread: Double = 0.12
-    /// When everything is gone. `trackEffect` removes the container here.
-    static let totalDuration: Double = max(blastAt + blastDuration, crackAt + crackHold + crackFade)
+    /// When everything is gone — the dictionary note (`SlopGrenadeNote.swift`) is
+    /// the last to go. `trackEffect` removes the container here.
+    static let totalDuration: Double = max(blastAt + blastDuration, crackAt + crackHold + crackFade, noteEnd)
 
     // MARK: Geometry (fractions of the screen)
 
