@@ -14,12 +14,27 @@ import CoreGraphics
 /// disconnection, so a region hanging by one uncut thread correctly stays up
 /// even though it *looks* enclosed.
 ///
+/// **A window is a sheet of its own** (2026-12-09, `ChainsawScene`): its mask has
+/// the cells outside its frame marked `outside`, and it is anchored not by the
+/// border but by its **largest piece** (`Anchor.largest`) — cut a window's corner
+/// off with one stroke and the corner falls, which the screen-border rule above
+/// would never do (the corner is made of the window's border).
+///
 /// Kept as a class, not a struct: the cell array is a few hundred KB and the
 /// 60 fps follow timer mutates it on every mouse move.
 final class ChainsawCutMask {
     static let intact: UInt8 = 0
     static let cut: UInt8 = 1
     static let fallen: UInt8 = 2
+    /// Not part of this sheet at all — a window's mask outside the window's frame.
+    /// Impassable like `fallen`, and never owns what is drawn there.
+    static let outside: UInt8 = 3
+
+    /// What holds a sheet up. The screen (and the desktop under the windows) hangs
+    /// from its **periphery**: whatever no longer touches the border falls. A window
+    /// hangs from its **largest piece**: whatever is cut off it, and is smaller
+    /// than what is left, falls.
+    enum Anchor { case periphery, largest }
 
     /// A run of orphaned cells, ready to be turned into a falling sprite.
     /// Cell indices are into `cells`; the bounds are inclusive cell coordinates.
@@ -49,6 +64,29 @@ final class ChainsawCutMask {
         cols = max(1, Int((size.width / self.cellSize).rounded(.up)))
         rows = max(1, Int((size.height / self.cellSize).rounded(.up)))
         cells = [UInt8](repeating: Self.intact, count: cols * rows)
+    }
+
+    /// A sheet that is only the `window` rectangle (points, y-up): the cells whose
+    /// centre is outside it are `outside`.
+    convenience init(size: CGSize, cellSize: CGFloat, window: CGRect) {
+        self.init(size: size, cellSize: cellSize)
+        for row in 0..<rows {
+            let y = (CGFloat(row) + 0.5) * self.cellSize
+            for col in 0..<cols {
+                let x = (CGFloat(col) + 0.5) * self.cellSize
+                if !window.contains(CGPoint(x: x, y: y)) { cells[row * cols + col] = Self.outside }
+            }
+        }
+    }
+
+    /// Cells of the grid that are still material (neither cut, fallen nor outside).
+    var intactCount: Int { cells.reduce(0) { $0 + ($1 == Self.intact ? 1 : 0) } }
+
+    /// Remove one cell's material (the scene's saw decides WHICH sheet's cell).
+    func cutCell(_ index: Int) {
+        guard cells[index] == Self.intact else { return }
+        cells[index] = Self.cut
+        dirty = true
     }
 
     func state(col: Int, row: Int) -> UInt8 {
@@ -106,7 +144,8 @@ final class ChainsawCutMask {
     /// Flood from the border and keep what the flood never reached: one sweep
     /// answers the question for the whole screen at once, however many pieces
     /// came loose on the same stroke.
-    func detachedPieces(minCells: Int) -> [Piece] {
+    func detachedPieces(minCells: Int, anchor: Anchor = .periphery) -> [Piece] {
+        if anchor == .largest { return piecesNotInTheLargest(minCells: minCells) }
         dirty = false
         var reached = [Bool](repeating: false, count: cells.count)
         var stack: [Int] = []
@@ -145,6 +184,39 @@ final class ChainsawCutMask {
                                 minRow: minRow, maxRow: maxRow))
         }
         return pieces
+    }
+
+    /// `Anchor.largest`: every intact component but the biggest one, as pieces — a
+    /// component under `minCells` is a crumb and stays, as with the border rule.
+    private func piecesNotInTheLargest(minCells: Int) -> [Piece] {
+        dirty = false
+        var reached = [Bool](repeating: false, count: cells.count)
+        var components: [[Int]] = []
+        var stack: [Int] = []
+        for start in 0..<cells.count where cells[start] == Self.intact && !reached[start] {
+            var component: [Int] = []
+            stack = [start]
+            reached[start] = true
+            flood(from: &stack, into: &reached, collectingInto: &component)
+            components.append(component)
+        }
+        guard components.count > 1,
+              let largest = components.indices.max(by: { components[$0].count < components[$1].count }) else { return [] }
+        var pieces: [Piece] = []
+        for (i, component) in components.enumerated() where i != largest && component.count >= minCells {
+            pieces.append(piece(of: component))
+        }
+        return pieces
+    }
+
+    private func piece(of component: [Int]) -> Piece {
+        var minCol = cols, maxCol = 0, minRow = rows, maxRow = 0
+        for index in component {
+            let c = index % cols, r = index / cols
+            minCol = min(minCol, c); maxCol = max(maxCol, c)
+            minRow = min(minRow, r); maxRow = max(maxRow, r)
+        }
+        return Piece(cells: component, minCol: minCol, maxCol: maxCol, minRow: minRow, maxRow: maxRow)
     }
 
     /// 4-connected flood over intact cells. Explicit stack, not recursion: a

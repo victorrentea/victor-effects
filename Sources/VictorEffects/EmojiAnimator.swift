@@ -270,7 +270,7 @@ class EmojiAnimator {
     private var _chainsawDamage: CALayer?
     private var _chainsawKerfLayer: CAShapeLayer?
     private var _chainsawKerfPath: CGMutablePath?
-    private var _chainsawMask: ChainsawCutMask?
+    private var _chainsawScene: ChainsawScene?        // the screen as a stack of sheets: desktop + one per window
     private var _chainsawScreenshot: CGImage?         // the sheet being sawn, grabbed before the saw appears
     private var _chainsawLastCut: CGPoint?            // previous sample, so the kerf is a stroke and not dots
     private var _chainsawTicksToSweep = 0             // connectivity runs at a fraction of the follow rate
@@ -6749,7 +6749,37 @@ class EmojiAnimator {
         guard _chainsawLayer != nil, !_chainsawCutting else { return }
         _chainsawCutting = true
         _chainsawLastCut = nil
+        _chainsawScene?.beginStroke()
         _chainsawSparks?.birthRate = 1
+    }
+
+    /// 🧪 `/test/chainsaw/cut?path=x,y;x,y;…` (`docs/testing.md`): saw along a path
+    /// the way a held button would, with no mouse — `x,y` in points from the
+    /// screen's TOP-left, as one reads them off a screenshot. The saw must be up
+    /// (`/test/chainsaw`). Answers how many windows are sheets right now.
+    func testChainsawCut(topLeftPoints: [CGPoint]) -> Int? {
+        guard _chainsawLayer != nil, let scene = _chainsawScene else { return nil }
+        let height = hostLayer.bounds.height
+        scene.beginStroke()
+        _chainsawLastCut = nil
+        var previous: CGPoint?
+        for p in topLeftPoints {
+            let target = CGPoint(x: p.x, y: height - p.y)
+            if let from = previous {
+                let steps = max(1, Int((hypot(target.x - from.x, target.y - from.y) / 8).rounded(.up)))
+                for i in 1...steps {
+                    let t = CGFloat(i) / CGFloat(steps)
+                    extendChainsawCut(to: CGPoint(x: from.x + (target.x - from.x) * t,
+                                                  y: from.y + (target.y - from.y) * t))
+                }
+            } else {
+                extendChainsawCut(to: target)
+            }
+            previous = target
+        }
+        _chainsawLastCut = nil
+        for drop in scene.sweep() { dropChainsawPiece(drop, scene: scene) }
+        return scene.windowCount
     }
 
     private func stopChainsawCut() {
@@ -6859,7 +6889,7 @@ class EmojiAnimator {
         _chainsawDamage = nil
         _chainsawKerfLayer = nil
         _chainsawKerfPath = nil
-        _chainsawMask = nil
+        _chainsawScene = nil
         _chainsawScreenshot = nil
         _chainsawLastCut = nil
 
@@ -6944,7 +6974,18 @@ class EmojiAnimator {
         _chainsawKerfLayer = kerf
         _chainsawKerfPath = CGMutablePath()
 
-        _chainsawMask = ChainsawCutMask(size: bounds.size, cellSize: Self.chainsawCellSize)
+        let scene = ChainsawScene(size: bounds.size, cellSize: Self.chainsawCellSize,
+                                  minPieceCells: Self.chainsawMinPieceCells, desktop: _chainsawScreenshot)
+        _chainsawScene = scene
+        // The windows arrive a moment later (ScreenCaptureKit, one picture each);
+        // until they do the saw cuts the screen as one sheet, as it always did.
+        ChainsawWindows.load(displayID: Self.builtInDisplayID(), hostSize: bounds.size) { [weak self, weak scene] loaded in
+            // The scene is the token: a stopped or restarted saw has another (or none).
+            guard let self, let scene, self._chainsawScene === scene else { return }
+            if let desktop = loaded.desktop { scene.replaceDesktopImage(desktop) }
+            for window in loaded.windows { scene.addWindow(frame: window.frame, image: window.image) }
+            overlayInfo("🪚 \(scene.windowCount) windows are sheets now\(loaded.desktop == nil ? " (no desktop picture)" : "")")
+        }
         _chainsawLastCut = nil
         _chainsawTicksToSweep = Self.chainsawSweepEveryTicks
     }
@@ -7033,7 +7074,7 @@ class EmojiAnimator {
     /// One mouse sample's worth of sawing: extend the drawn kerf, clear the same
     /// band out of the mask, and every so often ask what has come loose.
     private func extendChainsawCut(to point: CGPoint) {
-        guard let mask = _chainsawMask, let path = _chainsawKerfPath else { return }
+        guard let scene = _chainsawScene, let path = _chainsawKerfPath else { return }
 
         if let last = _chainsawLastCut {
             let dx = point.x - last.x, dy = point.y - last.y
@@ -7050,7 +7091,7 @@ class EmojiAnimator {
                     // A shade under half the drawn width, so the black stroke
                     // always covers the cells this frees: a piece can then never
                     // fall and leave a hairline of live desktop along its edge.
-                    mask.saw(from: last, to: point, radius: Self.chainsawKerfWidth / 2 - 1)
+                    scene.saw(from: last, to: point, radius: Self.chainsawKerfWidth / 2 - 1)
                 }
                 _chainsawKerfLayer?.path = path
                 _chainsawLastCut = point
@@ -7063,34 +7104,30 @@ class EmojiAnimator {
         _chainsawTicksToSweep -= 1
         guard _chainsawTicksToSweep <= 0 else { return }
         _chainsawTicksToSweep = Self.chainsawSweepEveryTicks
-        guard mask.dirty else { return }
-        for piece in mask.detachedPieces(minCells: Self.chainsawMinPieceCells) {
-            mask.drop(piece)
-            dropChainsawPiece(piece, mask: mask)
-        }
+        guard scene.isDirty else { return }
+        for drop in scene.sweep() { dropChainsawPiece(drop, scene: scene) }
     }
 
-    /// Cut the piece out of the captured screen, leave black where it was, and
-    /// let it fall out of the frame.
-    private func dropChainsawPiece(_ piece: ChainsawCutMask.Piece, mask: ChainsawCutMask) {
+    /// Cut the piece out of its sheet, leave what is beneath it where it was — the
+    /// next window, the desktop, black only where nothing is left — and let it
+    /// fall out of the frame.
+    private func dropChainsawPiece(_ drop: ChainsawScene.Drop, scene: ChainsawScene) {
         guard let damage = _chainsawDamage else { return }
-        let rect = mask.rect(of: piece)
-        guard let silhouette = Self.chainsawImage(rgba: mask.silhouetteRGBA(of: piece),
-                                                 width: piece.cols, height: piece.rows) else { return }
+        let screenWidth = hostLayer.bounds.width
+        let pixelScale = _chainsawScreenshot.map { CGFloat($0.width) / max(1, screenWidth) }
+            ?? (NSScreen.screens.first?.backingScaleFactor ?? 2)
+        guard let art = scene.render(drop, pixelScale: pixelScale) else { return }
+        let rect = art.rect
 
         // The hole first, and permanently: it is the screen's new state, not part
-        // of the fall. Nearest-neighbour on purpose — the mask is cell-resolution
-        // and smoothing it would give the tear a soft airbrushed edge.
+        // of the fall. What it shows is what was UNDER the piece.
         let hole = CALayer()
         hole.frame = rect
-        hole.contents = silhouette
-        hole.magnificationFilter = .nearest
+        hole.contents = art.patch
+        hole.contentsScale = pixelScale
         damage.addSublayer(hole)
 
-        guard let shot = _chainsawScreenshot,
-              let sprite = Self.chainsawPieceSprite(screenshot: shot, rect: rect,
-                                                    silhouette: silhouette,
-                                                    screen: hostLayer.bounds.size) else { return }
+        guard let sprite = art.sprite else { return }
 
         let falling = CALayer()
         falling.frame = rect
@@ -7125,43 +7162,6 @@ class EmojiAnimator {
         DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak falling] in
             falling?.removeFromSuperlayer()
         }
-    }
-
-    /// The falling sprite: the captured screen, stencilled to the piece's
-    /// silhouette. `.destinationIn` does the stencilling, which needs no guess
-    /// about how CoreGraphics reads a clipping mask's polarity — the silhouette
-    /// is simply drawn over the screen pixels and keeps what it covers.
-    private static func chainsawPieceSprite(screenshot: CGImage, rect: CGRect,
-                                            silhouette: CGImage, screen: CGSize) -> CGImage? {
-        guard screen.width > 0 else { return nil }
-        let scale = CGFloat(screenshot.width) / screen.width
-        let width = Int((rect.width * scale).rounded()), height = Int((rect.height * scale).rounded())
-        guard width > 0, height > 0 else { return nil }
-        guard let ctx = CGContext(data: nil, width: width, height: height,
-                                  bitsPerComponent: 8, bytesPerRow: 0,
-                                  space: CGColorSpaceCreateDeviceRGB(),
-                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        let full = CGRect(x: 0, y: 0, width: CGFloat(width), height: CGFloat(height))
-        // Draw the whole screenshot shifted so the piece's footprint lands on the
-        // bitmap: the piece then carries the pixels that were actually under it.
-        ctx.draw(screenshot, in: CGRect(x: -rect.minX * scale, y: -rect.minY * scale,
-                                        width: CGFloat(screenshot.width),
-                                        height: CGFloat(screenshot.height)))
-        ctx.setBlendMode(.destinationIn)
-        ctx.interpolationQuality = .none
-        ctx.draw(silhouette, in: full)
-        return ctx.makeImage()
-    }
-
-    private static func chainsawImage(rgba: [UInt8], width: Int, height: Int) -> CGImage? {
-        guard width > 0, height > 0, rgba.count == width * height * 4 else { return nil }
-        guard let provider = CGDataProvider(data: Data(rgba) as CFData) else { return nil }
-        return CGImage(width: width, height: height,
-                       bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
-                       space: CGColorSpaceCreateDeviceRGB(),
-                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
-                       provider: provider, decode: nil, shouldInterpolate: false,
-                       intent: .defaultIntent)
     }
 
     /// The built-in display in one call, no subprocess. Deprecated in macOS 14

@@ -1557,6 +1557,40 @@ chainsaw, the ECG pulse, the ☕ pot) only get the `▶️ effect` line.
     rewind like the AK's: a rewind is a jump in the waveform, fine for a two-second burst and
     a click every second for a saw that idles for minutes. Blending into the tail (not the
     head) is also what makes the intro → idle hand-over seamless. Teardown fades the mixer out.
+  - **Windows are sheets you can cut** (2026-12-09, Victor: *"să identifici pozițiile ferestrelor,
+    ca ferestrele să fie suprafețe pe care să le pot decupa. Dacă tai colțul unei ferestre, cade
+    colțul acela, și se vede ce e dedesubt prin gaură"*; `ChainsawScene`, `ChainsawWindows`,
+    `ChainsawCutMask.Anchor`). The screen is a **stack of sheets**: `surfaces[0]` is the
+    **desktop** (the whole screen, anchored by its periphery — the rule above, unchanged), and
+    on top of it one sheet **per app window** (layer 0, other processes, ≥ 80 pt, on the built-in
+    display, **at most 6** front-to-back — each is a full-resolution picture), each with its own
+    mask that only has material inside its frame.
+    - **The saw cuts what is on top**, cell by cell: the first sheet from the front that still
+      has material there. A window cut under another window's hole cuts the next one down, and a
+      cell is cut **once per press** in the sheet that was on top when the blade met it (the next
+      overlapping step of the same stroke must not dig on through the window under), so a second
+      press over the same kerf goes one window deeper.
+    - **A window hangs from its largest piece, not from its border** (`Anchor.largest`): one
+      diagonal across a window's corner drops the corner — which the screen's border rule would
+      never do, the corner being made of the border. Whatever is cut off and is smaller than what
+      is left falls; crumbs under 24 cells stay. The desktop keeps the periphery rule.
+    - **What shows through the hole is what is beneath it**: the next window, ..., the desktop,
+      **black only where the desktop itself has fallen**. Each fallen piece is two pictures cut
+      to the cells a person SEES it cover — the **sprite** (the sheet's own picture, falling and
+      tipping as before) and the **patch** left in its place (per cell, the picture of whatever
+      is on top now). The part of a window hidden under another window falls unseen: no patch,
+      no sprite, but its cells are gone, so uncovering them later shows what is under THEM.
+    - **Pictures**: ScreenCaptureKit, one `desktopIndependentWindow` capture per window (draws
+      the window itself, even a covered one, without its shadow) and the **desktop** = the display
+      *including only* the windows that are not app windows (wallpaper, menu bar, Dock, status
+      items, our own excluded) — the screen with every app window closed. Taken **in the
+      background** at the press: until they arrive (tens of ms to a second) the saw cuts the whole
+      screen as one sheet, black underneath, exactly as before; with no Screen Recording, or on
+      macOS 13, it just stays that way. The pictures are a snapshot: a window that moves or closes
+      mid-run is still cut where it was (the overlay is a picture of it, the real one is untouched).
+    - Tested headless on synthetic windows (`ChainsawSceneTests`: corner drop, the hole's pixel
+      colour, stack order, once-per-press, unseen falls, the y-flip of the window list), and
+      driven without a mouse by **`/test/chainsaw/cut?path=x,y;x,y`** (`docs/testing.md`).
   - **Art**: `Resources/chainsaw-frames.png`, a **4×4 sprite sheet**, not a gif. The smoke
     puff and the antialiased blade need real **8-bit alpha**, and gif carries 1-bit — a gif
     of this fringes white against a dark desktop. The 16 equal cells are sliced once with

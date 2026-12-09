@@ -168,6 +168,10 @@ final class EffectsRouterTests: XCTestCase {
         XCTAssertEqual(route("/effect/progress-bar/stop"), .progressBarStop)
         // A non-numeric duration is a typo, not an effect called "abc".
         XCTAssertEqual(route("/effect/progress-bar/abc"), .unknown)
+        XCTAssertEqual(route("/test/chainsaw/cut?path=-10,230;230,-10"),
+                       .chainsawCut([CGPoint(x: -10, y: 230), CGPoint(x: 230, y: -10)]))
+        XCTAssertEqual(route("/test/chainsaw/cut?path=5,5"), .unknown, "one point is not a stroke")
+        XCTAssertEqual(route("/test/chainsaw/cut"), .unknown)
         XCTAssertEqual(route("/effect/progress-bar/0"), .unknown)
     }
 

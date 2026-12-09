@@ -211,6 +211,9 @@ final class EffectsEngine {
 
     func cancelProgressBar() { progressBar.cancel() }
 
+    /// 🧪 `/test/chainsaw/cut` — see `EmojiAnimator.testChainsawCut`.
+    func testChainsawCut(_ points: [CGPoint]) -> Int? { animator.testChainsawCut(topLeftPoints: points) }
+
     func startAlarm() {
         if isSuspended { effectsInfo("⏸️ suspended — dropping alarm"); return }
         overlayPanel.refreshScreenFrame()

@@ -92,6 +92,8 @@ final class EffectsRouter {
         /// `/effect/progress-bar/<seconds>?rider=🏁`
         case progressBar(seconds: Int, rider: String?)
         case progressBarStop
+        /// 🧪 `/test/chainsaw/cut?path=x,y;x,y` — saw along a path, no mouse.
+        case chainsawCut([CGPoint])
         case tiles
         /// `GET /sounds/captions` — every grid asset's captions as the Mac shows them.
         case soundsCaptions
@@ -254,6 +256,12 @@ final class EffectsRouter {
             }
             return .panelHover(nil)
         case "/effect/progress-bar/stop":   return .progressBarStop
+        case "/test/chainsaw/cut":
+            let points = (q("path") ?? "").split(separator: ";").compactMap { pair -> CGPoint? in
+                let xy = pair.split(separator: ",").compactMap { Double($0) }
+                return xy.count == 2 ? CGPoint(x: xy[0], y: xy[1]) : nil
+            }
+            return points.count >= 2 ? .chainsawCut(points) : .unknown
         case "/effect/emoji":
             let count = Int(q("count") ?? "1") ?? 1
             return .emoji(e: q("e") ?? "❤️", count: max(1, min(count, 50)), glow: q("glow"))
@@ -545,6 +553,12 @@ final class EffectsRouter {
         case .progressBarStop:
             engine.cancelProgressBar()
             return .ok()
+
+        case .chainsawCut(let points):
+            guard let windows = engine.testChainsawCut(points) else {
+                return .json("{\"error\":\"the chainsaw is not up (/test/chainsaw first)\"}", status: 409)
+            }
+            return .json("{\"ok\":true,\"windows\":\(windows)}")
 
         case .tiles:
             guard let json = TilesManifest.effectsJSON else {
