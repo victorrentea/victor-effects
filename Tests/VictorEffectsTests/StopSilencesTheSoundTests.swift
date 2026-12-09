@@ -105,6 +105,7 @@ final class StopSilencesTheSoundTests: XCTestCase {
             .filter { name in
                 name != CricketMoon.effectName   // tracked under that constant, not a literal
                     && name != SpartaShield.effectName   // the same
+                    && name != Terminator.effectName     // the same
                     && !["red-button", "ave-maria"].contains(name)   // own overlays, `EffectsEngine.stopTile`
                     && !one.contains("case \"\(name)\"")
                     && !swift.contains("trackEffect(\"\(name)\"")
