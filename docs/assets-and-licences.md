@@ -82,6 +82,9 @@ of Barad-dûr off a Pinterest pin Victor picked — earlier that evening a fan's
 it as `eye-tower-drawing.ink-photo.*` — licence unknown, cut out and darkened by
 `tools/make-eye-tower-drawing.py`, which also measures where its eye goes — the bundled Wikimedia tower
 stands without it),
+`terminator.mp4` (🤖 tile 55b, 2026-12-09: the opening shot of *Terminator 2* off the YouTube upload
+"Terminator 2 - short intro theme (4K)" (9VBv4LL8rR8, Victor's pick), film footage, its credits inpainted
+away by `tools/make-terminator.py` — the theme plays alone without it),
 `grilled.mov` (🔥 ⌘⌃8, 2026-11-19: keyed by `tools/make-grilled.py` out of a clip Victor
 generated with Gemini, sound inside — no grill without it),
 `power.mov` (⚡ ⌘⌃6, 2026-11-20: keyed by `tools/make-power.py` out of a clip generated with

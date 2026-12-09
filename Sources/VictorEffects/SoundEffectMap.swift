@@ -28,6 +28,11 @@ enum SoundEffectMap {
         // corner, as a keyed video the clip's length long. Ends itself; the onStop
         // entry below is what takes it off when the sound is cut short.
         "12_cricket.mp3":        "cricket-moon",
+        // Tile 55b (🤖, folded under #55 Star Wars): the T2 main title; the chrome
+        // skull out of the opening credits' flames rises slowly onto the whole
+        // screen and is fully there for the red eyes as the theme ends
+        // (`Terminator`). Self-terminating; the stop below is the re-press.
+        "55b_terminator.mp3":    "terminator",
         "90_breaking-glass.mp3": "broken-glass",
         "59_game_over.mp3":      "game-over",
         "15_flatline.mp3":       "pulse",
@@ -207,6 +212,7 @@ enum SoundEffectMap {
         "06_copyright_cartoon.mp3": "magnifier/stop",
         "55_star_wars.mp3":      "star-wars/stop",
         "12_cricket.mp3":        "cricket-moon/stop",
+        "55b_terminator.mp3":    "terminator/stop",
         "54b_tsunami.mp3":       "tsunami/stop",
         "26_drum.mp3":           "drum-roll/stop",
         "59_game_over.mp3":      "game-over/stop",

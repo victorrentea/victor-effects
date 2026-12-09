@@ -3156,6 +3156,69 @@ class EmojiAnimator {
         _ = cancelIfRunning(CricketMoon.effectName)
     }
 
+    // MARK: - 🤖 Terminator (tile 55b `55b_terminator.mp3`, under #55)
+
+    /// See `Terminator`. Silent (the theme is routed); the video starts late so it
+    /// ends with the clip, and rises out of nothing on an ease-in. A re-press ends
+    /// it, the clip's length ends it anyway. Without the video: the theme, and a log line.
+    func showTerminator() {
+        if cancelIfRunning(Terminator.effectName) { return }
+        guard let url = EffectsConfig.shared.assetURL(Terminator.videoName) else {
+            overlayError("\(Terminator.videoName) not in \(EffectsConfig.shared.assetsDir.path)")
+            return
+        }
+        let bounds = hostLayer.bounds
+        guard bounds.width > 0, bounds.height > 0 else { return }
+        let asset = AVURLAsset(url: url)
+        guard let track = asset.tracks(withMediaType: .video).first else {
+            overlayError("\(Terminator.videoName) has no video track")
+            return
+        }
+        let natural = track.naturalSize.applying(track.preferredTransform)
+        let videoLength = CMTimeGetSeconds(asset.duration)
+        let run = Terminator.run(clip: Terminator.clipLength(),
+                                 video: videoLength.isFinite ? videoLength : nil)
+
+        let player = AVPlayer(playerItem: AVPlayerItem(asset: asset))
+        player.isMuted = true
+        player.actionAtItemEnd = .pause       // a longer clip holds the red eyes
+        let video = AVPlayerLayer(player: player)
+        video.frame = Terminator.frame(in: bounds, video: CGSize(width: abs(natural.width),
+                                                                 height: abs(natural.height)))
+        video.videoGravity = .resizeAspectFill
+
+        let container = CALayer()
+        container.frame = bounds
+        container.masksToBounds = true
+        container.opacity = 0
+        container.addSublayer(video)
+        let fade = CAKeyframeAnimation(keyPath: "opacity")
+        fade.values = [0, 0, 1, 1, 0]
+        fade.keyTimes = run.keyTimes.map { NSNumber(value: $0) }
+        fade.timingFunctions = [CAMediaTimingFunction(name: .linear),
+                                CAMediaTimingFunction(name: .easeIn),
+                                CAMediaTimingFunction(name: .linear),
+                                CAMediaTimingFunction(name: .easeOut)]
+        fade.duration = run.life
+        fade.fillMode = .forwards
+        fade.isRemovedOnCompletion = false
+        container.add(fade, forKey: "terminatorFade")
+        stageLayer.addSublayer(container)
+
+        player.preroll(atRate: 1, completionHandler: nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + run.videoStart) { [weak container] in
+            guard container?.superlayer != nil else { return }   // re-pressed or stopped meanwhile
+            player.play()
+        }
+        trackEffect(Terminator.effectName, layer: container, duration: run.life)
+    }
+
+    /// `/sound/stopped` for the tile: an optimisation, `showTerminator` already
+    /// scheduled its own end. Taking the layer down releases the player with it.
+    func stopTerminator() {
+        _ = cancelIfRunning(Terminator.effectName)
+    }
+
     // MARK: - ✨ Fable descends (⌃⌘0, 2026-11-12)
 
     /// A figure of light comes down the middle of the screen and bursts, the

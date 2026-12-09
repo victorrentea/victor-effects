@@ -149,6 +149,8 @@ final class EffectsRouter {
         "/test/tsunami/stop": "tsunami/stop",
         "/test/cricket-moon": "cricket-moon",
         "/test/cricket-moon/stop": "cricket-moon/stop",
+        "/test/terminator": "terminator",
+        "/test/terminator/stop": "terminator/stop",
         "/test/fable": "fable",
         "/test/fable/stop": "fable/stop",
         "/test/inarius": "inarius",

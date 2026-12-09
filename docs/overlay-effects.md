@@ -845,6 +845,20 @@ chainsaw, the ECG pulse, the ☕ pot) only get the `▶️ effect` line.
   alpha, sound inside, -14 LUFS, `assetsDir/power.mov`, played by `playAlphaClip` (fills the display,
   0.2 s fade in, 0.8 s out). A re-press, `/stop` or stop-all end it. Without the video: a log line.
   `/test/power`, `/test/power/stop`, `/effect/power`.
+- **🤖 Terminator** (tile 55b `55b_terminator.mp3`, folded under #55 Star Wars → `terminator` /
+  `terminator/stop`, `Terminator` + `showTerminator`, 2026-12-09, Victor: *"să apară pe ecran lent
+  … spre finalul temei"*; the 🤖 cyborg sting held 55b until then). The clip is the first 30 s of
+  Brad Fiedel's *Main Title (Terminator 2 Theme)*, remastered 2017: nine seconds of anvil beats,
+  then the melody. The picture is the film's opening shot, the T-800's chrome skull in the
+  flames, **started late so it ends with the clip** (8.5 s in, which is where the melody
+  starts) and **rising out of nothing on an ease-in** over the whole screen (aspect-fill, the
+  sides cropped), fully there 8 s before the end for the red eyes, then fading with the clip's
+  own 1.7 s fade-out. Silent, muted: the theme plays down the routed path. Self-terminating
+  on the clip's length read off the file (30 s if it cannot be read); a re-press,
+  `/sound/stopped` (`onStop`) or stop-all take it off sooner. Without
+  `assetsDir/terminator.mp4` the tile is the theme alone, plus a log line.
+  `tools/make-terminator.py` builds it out of the YouTube upload (9VBv4LL8rR8) by inpainting the
+  opening credits away. `/test/terminator`, `/test/terminator/stop`, `/effect/terminator`.
 - **🦗 Cricket and moon** (tile #12 `12_cricket.mp3` → `cricket-moon` / `cricket-moon/stop`,
   `CricketMoon` + `showCricketMoon`, 2026-11-04, Victor's Gemini clip, *"only the cricket and
   the moon plus stars, on a transparent background, in the bottom-left corner"*): the silence

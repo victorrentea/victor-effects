@@ -432,6 +432,8 @@ final class EffectsEngine {
         case "wolf-howl":     animator.showWolfHowl()
         case "cricket-moon":  animator.showCricketMoon()
         case "cricket-moon/stop": animator.stopCricketMoon()
+        case "terminator":    animator.showTerminator()
+        case "terminator/stop": animator.stopTerminator()
         case "small-dog":     animator.showSmallDog(playSound: false)
         case "elephant":      animator.showElephant()
         case "elephant/stop": animator.stopElephant()
