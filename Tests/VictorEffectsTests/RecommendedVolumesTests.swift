@@ -131,11 +131,12 @@ final class RecommendedVolumesTests: XCTestCase {
             .appendingPathComponent("victor-mac/videos")
     }
 
-    /// Clips with nothing to hear, on purpose: two snippets have no audio track
-    /// and one a silent one. (#34's mp3 is a silent placeholder too, but the
+    /// Clips with nothing to hear, on purpose: snippets with no audio track
+    /// (slopGrenade, guardrails — a still held for the hour) and one with a
+    /// silent track (seniorDev). (#34's mp3 is a silent placeholder too, but the
     /// tile is heard as the phoenix's cry — `TileAudio`.) They get no
     /// hint and stay out of the mean.
-    static let silentByDesign: Set<String> = ["video:slopGrenade", "video:npmInstall", "video:seniorDev"]
+    static let silentByDesign: Set<String> = ["video:slopGrenade", "video:npmInstall", "video:seniorDev", "video:guardrails"]
 
     /// Every tile and every video snippet is measured — a decode failure or a
     /// clip the inputs forgot fails the build, with its name.
