@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import QuartzCore
 
 /// 🎉 Tile #88 (since 2026-12-10, right next to #89's fireworks): a party popper
@@ -335,6 +336,92 @@ struct PopperPacer {
     }
 }
 
+/// 🎉 A crowd cheering and clapping under the popper, for as long as there is
+/// confetti on screen (Victor, 2026-12-10: the pop alone was "too violent").
+/// One looping bed, however many shots: the first shot swells it in over
+/// `fadeIn`, every shot pushes its end out to when that shot's last piece lands,
+/// and only then does it fade out over `fadeOut`. A shot during the fade-out
+/// swells it back up instead of starting a second crowd.
+///
+/// `popper_cheer.wav` is "cheering and clapping crowd 2" by AlaskaRobotics
+/// (Freesound, CC0), its swell-and-die envelope flattened and cut into a 4.7 s
+/// loop that crossfades into itself — WAV, because an mp3's encoder padding
+/// would be a click at every loop. Main thread only.
+final class PopperCheer {
+    static let shared = PopperCheer()
+
+    static let popSound = "88_confetti.mp3"
+    static let popGain: Float = 0.5
+    static let resource = "popper_cheer"
+    /// The bed's level against the tablet volume: a background, not a second pop.
+    static let level: Float = 0.5
+    static let fadeIn: TimeInterval = 1.2
+    static let fadeOut: TimeInterval = 1.8
+
+    private var player: AVAudioPlayer?
+    /// systemUptime by which the last piece of the last shot has landed.
+    private var until: TimeInterval = 0
+    private var fadingOut = false
+    private var generation = 0
+
+    /// Keep the crowd up until `seconds` from now (at least).
+    func hold(for seconds: TimeInterval) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        let now = ProcessInfo.processInfo.systemUptime
+        until = max(until, now + seconds)
+        guard let p = bed() else { return }
+        let target = Self.level * SoundManager.shared.currentTabletVolume
+            * SoundManager.shared.tileGain(forFile: Self.popSound)
+        if !p.isPlaying {
+            p.volume = 0
+            p.currentTime = 0
+            p.play()
+        }
+        if !p.isPlaying || fadingOut || p.volume < target {
+            p.setVolume(target, fadeDuration: Self.fadeIn)
+        }
+        fadingOut = false
+        generation &+= 1
+        let gen = generation
+        // Fade so the crowd is gone as the last piece lands.
+        let fadeAt = max(0, until - Self.fadeOut - now)
+        DispatchQueue.main.asyncAfter(deadline: .now() + fadeAt) { [weak self] in
+            guard let self, self.generation == gen else { return }
+            self.stop(fade: Self.fadeOut)
+        }
+    }
+
+    /// Fade the crowd out now (the end of the last shot, or a 🛑 stop-all).
+    func stop(fade: TimeInterval = SoundManager.interruptFade) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        generation &+= 1
+        let gen = generation
+        guard let p = player, p.isPlaying else { return }
+        fadingOut = true
+        p.setVolume(0, fadeDuration: fade)
+        DispatchQueue.main.asyncAfter(deadline: .now() + fade + 0.05) { [weak self] in
+            guard let self, self.generation == gen else { return }
+            self.fadingOut = false
+            self.player?.stop()
+        }
+    }
+
+    var isPlaying: Bool { player?.isPlaying == true }
+
+    private func bed() -> AVAudioPlayer? {
+        if let p = player { return p }
+        guard let url = EffectsResources.url(Self.resource, "wav"),
+              let p = try? SoundManager.player(contentsOf: url) else {
+            overlayError("\(Self.resource).wav not found")
+            return nil
+        }
+        p.numberOfLoops = -1
+        p.prepareToPlay()
+        player = p
+        return p
+    }
+}
+
 extension EmojiAnimator {
     /// 🎉 One party-popper shot, now (`/effect/party-popper`). Silent: tile #88
     /// strikes its pop and this together at its `PopperPacer` slot
@@ -344,6 +431,7 @@ extension EmojiAnimator {
         let stage = stageLayer
         let (layer, duration) = PartyPopper.makeLayer(bounds: stage.bounds, scale: scale, shot: shot)
         stage.addSublayer(layer)
+        PopperCheer.shared.hold(for: duration)
         DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak layer] in
             layer?.removeFromSuperlayer()
         }

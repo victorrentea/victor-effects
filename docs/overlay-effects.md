@@ -1023,6 +1023,14 @@ chainsaw, the ECG pulse, the ☕ pot) only get the `▶️ effect` line.
   past **6** queued shots is dropped. The 🎉 cone stands wholly on screen and the
   reach was widened ×1.2 the same day. One `CATransaction` per shot with staggered
   `beginTime`s, no `asyncAfter` per piece. `/effect/party-popper` fires one, unpaced.
+  **A crowd under it** (`PopperCheer`, 2026-12-10, Victor: the pop alone was "too
+  violent"): one looping bed of cheering and clapping (`Resources/popper_cheer.wav`,
+  CC0, flattened into a seamless 4.7 s WAV loop — an mp3 would click at every loop)
+  swells in over 1.2 s with the first shot, every shot pushes its end to when that
+  shot's last piece lands, and it fades out over 1.8 s to end with the last piece;
+  a shot during the fade swells it back up. However many presses, one crowd. The
+  pop itself is ~6 dB down (`SoundManager.fileGain`). 🛑 stop-all fades the crowd
+  too, and it counts as running for the 🛑 icon.
 - **🔫 Counter-Strike** (sfx #73 `73_counter_strike.mp3` → `counter-strike`,
   `showCounterStrike`): the two CT operators (a transparent PNG,
   `Resources/counter-strike.png`, **pre-trimmed to its opaque content** so there is

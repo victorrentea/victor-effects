@@ -602,6 +602,7 @@ final class EffectsEngine {
             || animator.isFireRunning
             || animator.isCantTouchRunning
             || animator.isBombRunning
+            || PopperCheer.shared.isPlaying
     }
 
     /// One tile pressed again while it runs (`/sound/stop/<asset>`): its clip,
@@ -639,6 +640,7 @@ final class EffectsEngine {
         SoundManager.shared.stopTabletSound()
         playing = nil
         animator.stopAllActiveEffects()
+        PopperCheer.shared.stop()
         progressBar.cancel()
         // The whip is an overlay like any other: "silence everything" takes it
         // down too — and, unlike ⌃W, the words it already threw.

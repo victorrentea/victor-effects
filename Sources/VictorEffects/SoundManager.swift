@@ -98,7 +98,12 @@ class SoundManager {
 
     /// Per-clip trim on top of `tabletVolume`, for a tile whose file is
     /// mastered louder than the rest. Kept through a live volume change.
-    static let fileGain: [String: Float] = [RainStorm.soundName: RainStorm.soundGain]
+    static let fileGain: [String: Float] = [
+        RainStorm.soundName: RainStorm.soundGain,
+        // 🎉 The popper's pop, ~6 dB down (Victor, 2026-12-10: "too violent"); the
+        // crowd under it (`PopperCheer`) carries the moment instead.
+        PopperCheer.popSound: PopperCheer.popGain,
+    ]
 
     /// 🔉 The tile a routed play was asked for (`EffectsEngine.playSound` sets it
     /// for the length of that call): its own volume (`SoundGains`) is keyed by
