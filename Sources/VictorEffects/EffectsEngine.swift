@@ -442,6 +442,8 @@ final class EffectsEngine {
         case "elephant/stop": animator.stopElephant()
         case "panda":         animator.showPanda()
         case "panda/stop":    animator.stopPanda()
+        case "bear":          animator.showBear()
+        case "bear/stop":     animator.stopBear()
         case "opus":          animator.showOpus()
         case "opus/stop":     animator.stopOpus()
         case "fable":         animator.showFable()

@@ -14779,6 +14779,81 @@ class EmojiAnimator {
         CATransaction.commit()
     }
 
+    // MARK: - 🐻 The bear in the room (⌘⌃[)
+
+    /// The third leader, after the elephant (left) and the panda (right):
+    /// same lifetime and size rule, but it takes the middle of the screen, so
+    /// all three can be summoned in turn and the newest one is never hidden
+    /// behind an earlier one's back (2026-12-10).
+    static let bearLifetime: Double = elephantLifetime
+
+    /// The elephant's box, slid to the horizontal centre: same size, same
+    /// bottom edge.
+    static func bearFrame(in bounds: CGRect, aspect: CGFloat) -> CGRect {
+        let left = elephantFrame(in: bounds, aspect: aspect)
+        return CGRect(x: bounds.midX - left.width / 2, y: left.minY,
+                      width: left.width, height: left.height)
+    }
+
+    /// 🐻 A brown bear in a navy collar and a burgundy tie, a Russian flag
+    /// sticker on its rump, walks in from the right edge (it faces left, like
+    /// the panda) and stops in the middle of the screen. Same lifecycle as the
+    /// twins: the key again walks it back out, and it leaves on its own after
+    /// `bearLifetime`.
+    func showBear() {
+        if activeEffects["bear"] != nil { stopBear(); return }
+
+        guard let url = EffectsResources.url("bear", "png"),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+            overlayError("bear.png is not in the bundle")
+            return
+        }
+
+        let bounds = hostLayer.bounds
+        let frame = Self.bearFrame(in: bounds, aspect: CGFloat(image.width) / CGFloat(image.height))
+
+        let layer = CALayer()
+        layer.frame = frame
+        layer.contents = image
+        layer.contentsGravity = .resizeAspect
+        layer.contentsScale = NSScreen.screens.first?.backingScaleFactor ?? 2.0
+        stageLayer.addSublayer(layer)
+        activeEffects["bear"] = layer
+
+        // Enters from the right: starts fully past the right bezel. A longer
+        // walk than the panda's, so a little longer in time too.
+        let walkIn = CABasicAnimation(keyPath: "position.x")
+        walkIn.fromValue = layer.position.x + (bounds.maxX - frame.minX)
+        walkIn.toValue = layer.position.x
+        walkIn.duration = 0.7
+        walkIn.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        layer.add(walkIn, forKey: "walk-in")
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.bearLifetime) { [weak self, weak layer] in
+            guard let self, let layer, self.activeEffects["bear"] === layer else { return }
+            self.stopBear()
+        }
+    }
+
+    /// Walks it back out to the right. Safe when nothing is showing.
+    func stopBear() {
+        guard let layer = activeEffects["bear"] else { return }
+        activeEffects.removeValue(forKey: "bear")
+
+        CATransaction.begin()
+        CATransaction.setCompletionBlock { layer.removeFromSuperlayer() }
+        let walkOut = CABasicAnimation(keyPath: "position.x")
+        walkOut.fromValue = layer.position.x
+        walkOut.toValue = layer.position.x + (hostLayer.bounds.maxX - layer.frame.minX)
+        walkOut.duration = 0.5
+        walkOut.timingFunction = CAMediaTimingFunction(name: .easeIn)
+        walkOut.fillMode = .forwards
+        walkOut.isRemovedOnCompletion = false
+        layer.add(walkOut, forKey: "walk-out")
+        CATransaction.commit()
+    }
+
     // MARK: - 🤖 The rusty Opus head, dead centre (⌘⌃O)
 
     /// Gone on its own after 7 s (Victor, 2026-10-27: the head is a punchline

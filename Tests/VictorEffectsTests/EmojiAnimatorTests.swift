@@ -125,6 +125,34 @@ final class EmojiAnimatorTests: XCTestCase {
         XCTAssertEqual(EmojiAnimator.pandaLifetime, EmojiAnimator.claudePeekLifetime)
     }
 
+    // MARK: - 🐻 Bear in the room (⌘⌃[)
+
+    func testBearIsTheElephantsBoxCentred() {
+        let bounds = CGRect(x: 0, y: 0, width: 1920, height: 1200)
+        let aspect: CGFloat = 1.33
+        let bear = EmojiAnimator.bearFrame(in: bounds, aspect: aspect)
+        let elephant = EmojiAnimator.elephantFrame(in: bounds, aspect: aspect)
+
+        XCTAssertEqual(bear.midX, bounds.midX, accuracy: 0.01)
+        XCTAssertEqual(bear.minY, elephant.minY, accuracy: 0.01)
+        XCTAssertEqual(bear.size, elephant.size)
+        XCTAssertEqual(EmojiAnimator.bearLifetime, EmojiAnimator.claudePeekLifetime)
+    }
+
+    func testBearShipsCutOutWithAnAlphaChannel() throws {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/VictorEffects/Resources/bear.png")
+        let source = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
+        let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+
+        XCTAssertNotEqual(image.alphaInfo, .none)
+        XCTAssertNotEqual(image.alphaInfo, .noneSkipFirst)
+        XCTAssertNotEqual(image.alphaInfo, .noneSkipLast)
+        XCTAssertGreaterThan(image.width, 500)
+        XCTAssertGreaterThan(image.height, 500)
+    }
+
     func testPandaShipsCutOutWithAnAlphaChannel() throws {
         // Read straight from the app's own Resources rather than a 1 MB copy in
         // the test bundle: the file under test is the one that ships.

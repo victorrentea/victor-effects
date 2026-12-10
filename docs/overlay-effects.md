@@ -21,7 +21,7 @@ switch (`EffectsEngine.fireEffect`):
   visual goes with it (`SoundEffectMap`). Changing a pairing is a Mac-side
   edit; no client is redeployed.
 - **⌘⌃ + key** (2026-11-25, moved here from Victor Mac, where they were one HTTP
-  hop away): Q `claude-peek`, U `elephant`, I `panda`, O `opus`, 0 `fable`,
+  hop away): Q `claude-peek`, U `elephant`, I `panda`, O `opus`, [ `bear`, 0 `fable`,
   9 `bug`, 8 `grilled`, 7 `eye`, 6 `power`, 5 `penguin`, - `inarius` — `EffectsHotkeyTap.desktopEffectKeys`,
   swallowed, ⌥ excluded, key repeat ignored (a repeat would be a re-press, which
   takes the effect away), dispatched as `/effect/<name>` with source `other`.

@@ -58,6 +58,13 @@ final class EffectsRouterTests: XCTestCase {
         XCTAssertEqual(route("/effect/panda"), .effect("panda"))
     }
 
+    func testRouteBearTestAndEffectEndpoints() {
+        // 🐻 joins the twins and toggles the same way, so it has a /stop twin too.
+        XCTAssertEqual(route("/test/bear"), .effect("bear"))
+        XCTAssertEqual(route("/test/bear/stop"), .effect("bear/stop"))
+        XCTAssertEqual(route("/effect/bear"), .effect("bear"))
+    }
+
     func testRouteOpusTestAndEffectEndpoints() {
         // 🤖 ⌘⌃O's robot head: a toggle like its neighbours, so a /stop twin.
         XCTAssertEqual(route("/test/opus"), .effect("opus"))

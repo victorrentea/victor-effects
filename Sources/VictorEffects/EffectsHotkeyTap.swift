@@ -68,7 +68,8 @@ final class EffectsHotkeyTap {
     /// - Q 🤖 the Claude mark waves in (`claude-peek`). NB it shadows macOS's own
     ///   ⌃⌘Q Lock Screen, as it did in Victor Mac — and with this app quit the
     ///   Mac locks on it again.
-    /// - U 🐘 elephant, I 🐼 panda (the twins, one hand position), O 🤖 Opus head.
+    /// - U 🐘 elephant, I 🐼 panda (the twins, one hand position), O 🤖 Opus head,
+    ///   [ 🐻 bear (the third leader, 2026-12-10: centre stage, between the twins).
     /// - 0 ✨ Fable, 9 🐞 ladybug, 8 🔥 grilled, 7 👁️ Eye of the Tower,
     ///   6 ⚡ unlimited power, 5 🐧 penguin waving a flag (2026-11-27),
     ///   - 😇 Inarius (on 5 until 2026-11-27).
@@ -77,6 +78,7 @@ final class EffectsHotkeyTap {
         32: "elephant",     // U
         34: "panda",        // I
         31: "opus",         // O
+        33: "bear",         // [
         29: "fable",        // 0
         25: "bug",          // 9
         28: "grilled",      // 8

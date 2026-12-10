@@ -174,6 +174,8 @@ final class EffectsRouter {
         "/test/elephant/stop": "elephant/stop",
         "/test/panda": "panda",
         "/test/panda/stop": "panda/stop",
+        "/test/bear": "bear",
+        "/test/bear/stop": "bear/stop",
         "/test/opus": "opus",
         "/test/opus/stop": "opus/stop",
         "/test/claude-peek": "claude-peek",
