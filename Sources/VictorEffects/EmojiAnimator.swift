@@ -14620,17 +14620,37 @@ class EmojiAnimator {
     /// dropped on the desktop, not as an animal that walked in.
     ///
     /// Pure so the geometry can be asserted without a screen.
+    ///
+    /// Since 2026-12-10 the twins stand on a **raised line**, not the bottom
+    /// edge: the bottom centre belongs to the 🐻 bear (⌘⌃[), and with all three
+    /// on screen no box may overlap another. The twins' feet sit just above
+    /// the bear's head (`leadersFloor`), and what is left above that line is
+    /// their height cap.
     static func elephantFrame(in bounds: CGRect, aspect: CGFloat) -> CGRect {
         let margin = bounds.width * 0.015
+        let floor = leadersFloor(in: bounds)
         var w = bounds.width / 2 - margin * 2
         var h = w / max(aspect, 0.01)
-        let maxH = bounds.height * 0.62
+        let maxH = bounds.maxY - bounds.height * leadersTopGapShare - floor
         if h > maxH {
             h = maxH
             w = h * aspect
         }
         // y = 0 is the bottom edge of the host layer.
-        return CGRect(x: margin, y: margin, width: w, height: h)
+        return CGRect(x: bounds.minX + margin, y: floor, width: w, height: h)
+    }
+
+    /// The bear's height, as a share of the screen's: it owns the bottom centre.
+    static let bearHeightShare: CGFloat = 0.40
+    /// Air kept between the bear's head and the twins' feet.
+    static let leadersGapShare: CGFloat = 0.01
+    /// Air kept between the twins' heads and the top of the screen.
+    static let leadersTopGapShare: CGFloat = 0.04
+
+    /// Where the 🐘 and the 🐼 stand: just above the tallest the bear can be.
+    static func leadersFloor(in bounds: CGRect) -> CGFloat {
+        let margin = bounds.width * 0.015
+        return bounds.minY + margin + bounds.height * (bearHeightShare + leadersGapShare)
     }
 
     /// 🐘 The orange elephant with the comb-over and the red tie walks in from
@@ -14782,22 +14802,28 @@ class EmojiAnimator {
     // MARK: - 🐻 The bear in the room (⌘⌃[)
 
     /// The third leader, after the elephant (left) and the panda (right):
-    /// same lifetime and size rule, but it takes the middle of the screen, so
-    /// all three can be summoned in turn and the newest one is never hidden
-    /// behind an earlier one's back (2026-12-10).
+    /// same lifetime, but it owns the bottom centre and comes up from below
+    /// the screen's bottom edge, while the twins stand on a raised line above
+    /// its head, so all three fit on screen at once without overlapping
+    /// (2026-12-10).
     static let bearLifetime: Double = elephantLifetime
 
-    /// The elephant's box, slid to the horizontal centre: same size, same
-    /// bottom edge.
+    /// Bottom centre, one margin off the bottom edge, `bearHeightShare` of the
+    /// screen tall (narrower if a very tall screen would make it too wide).
     static func bearFrame(in bounds: CGRect, aspect: CGFloat) -> CGRect {
-        let left = elephantFrame(in: bounds, aspect: aspect)
-        return CGRect(x: bounds.midX - left.width / 2, y: left.minY,
-                      width: left.width, height: left.height)
+        let margin = bounds.width * 0.015
+        var h = bounds.height * bearHeightShare
+        var w = h * aspect
+        if w > bounds.width - margin * 2 {
+            w = bounds.width - margin * 2
+            h = w / max(aspect, 0.01)
+        }
+        return CGRect(x: bounds.midX - w / 2, y: bounds.minY + margin, width: w, height: h)
     }
 
     /// 🐻 A brown bear in a navy collar and a burgundy tie, a Russian flag
-    /// sticker on its rump, walks in from the right edge (it faces left, like
-    /// the panda) and stops in the middle of the screen. Same lifecycle as the
+    /// sticker on its rump, rises from below the bottom edge into the bottom
+    /// centre of the screen, under the twins. Same lifecycle as the
     /// twins: the key again walks it back out, and it leaves on its own after
     /// `bearLifetime`.
     func showBear() {
@@ -14821,12 +14847,11 @@ class EmojiAnimator {
         stageLayer.addSublayer(layer)
         activeEffects["bear"] = layer
 
-        // Enters from the right: starts fully past the right bezel. A longer
-        // walk than the panda's, so a little longer in time too.
-        let walkIn = CABasicAnimation(keyPath: "position.x")
-        walkIn.fromValue = layer.position.x + (bounds.maxX - frame.minX)
-        walkIn.toValue = layer.position.x
-        walkIn.duration = 0.7
+        // Comes up from below: starts fully under the bottom bezel.
+        let walkIn = CABasicAnimation(keyPath: "position.y")
+        walkIn.fromValue = layer.position.y - (frame.maxY - bounds.minY)
+        walkIn.toValue = layer.position.y
+        walkIn.duration = 0.6
         walkIn.timingFunction = CAMediaTimingFunction(name: .easeOut)
         layer.add(walkIn, forKey: "walk-in")
 
@@ -14836,17 +14861,17 @@ class EmojiAnimator {
         }
     }
 
-    /// Walks it back out to the right. Safe when nothing is showing.
+    /// Sinks it back below the bottom edge. Safe when nothing is showing.
     func stopBear() {
         guard let layer = activeEffects["bear"] else { return }
         activeEffects.removeValue(forKey: "bear")
 
         CATransaction.begin()
         CATransaction.setCompletionBlock { layer.removeFromSuperlayer() }
-        let walkOut = CABasicAnimation(keyPath: "position.x")
-        walkOut.fromValue = layer.position.x
-        walkOut.toValue = layer.position.x + (hostLayer.bounds.maxX - layer.frame.minX)
-        walkOut.duration = 0.5
+        let walkOut = CABasicAnimation(keyPath: "position.y")
+        walkOut.fromValue = layer.position.y
+        walkOut.toValue = layer.position.y - (layer.frame.maxY - hostLayer.bounds.minY)
+        walkOut.duration = 0.45
         walkOut.timingFunction = CAMediaTimingFunction(name: .easeIn)
         walkOut.fillMode = .forwards
         walkOut.isRemovedOnCompletion = false

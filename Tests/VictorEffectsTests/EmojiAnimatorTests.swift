@@ -79,16 +79,17 @@ final class EmojiAnimatorTests: XCTestCase {
 
     // MARK: - 🐘 Elephant in the room (⌘⌃O)
 
-    func testElephantStandsOnTheBottomEdgeOfTheLeftHalf() {
+    func testElephantStandsOnTheRaisedLineOfTheLeftHalf() {
         let bounds = CGRect(x: 0, y: 0, width: 1920, height: 1200)
         let frame = EmojiAnimator.elephantFrame(in: bounds, aspect: 1082.0 / 881.0)
 
         // Never crosses the middle: the right half is where the thing being
         // talked about lives.
         XCTAssertLessThanOrEqual(frame.maxX, bounds.midX)
-        // Left edge and bottom edge, one margin off each.
+        // Left edge one margin off; feet on the line above the bear's head.
         XCTAssertEqual(frame.minX, bounds.width * 0.015, accuracy: 0.01)
-        XCTAssertEqual(frame.minY, bounds.width * 0.015, accuracy: 0.01)
+        XCTAssertEqual(frame.minY, EmojiAnimator.leadersFloor(in: bounds), accuracy: 0.01)
+        XCTAssertLessThanOrEqual(frame.maxY, bounds.maxY)
         XCTAssertEqual(frame.width / frame.height, 1082.0 / 881.0, accuracy: 0.001)
     }
 
@@ -99,7 +100,7 @@ final class EmojiAnimatorTests: XCTestCase {
         let aspect: CGFloat = 1082.0 / 881.0
         let frame = EmojiAnimator.elephantFrame(in: bounds, aspect: aspect)
 
-        XCTAssertEqual(frame.height, bounds.height * 0.62, accuracy: 0.01)
+        XCTAssertEqual(frame.maxY, bounds.height * (1 - EmojiAnimator.leadersTopGapShare), accuracy: 0.01)
         XCTAssertEqual(frame.width / frame.height, aspect, accuracy: 0.001)
         XCTAssertLessThan(frame.maxY, bounds.height)
     }
@@ -127,16 +128,35 @@ final class EmojiAnimatorTests: XCTestCase {
 
     // MARK: - 🐻 Bear in the room (⌘⌃[)
 
-    func testBearIsTheElephantsBoxCentred() {
+    func testBearRisesIntoTheBottomCentre() {
         let bounds = CGRect(x: 0, y: 0, width: 1920, height: 1200)
-        let aspect: CGFloat = 1.33
-        let bear = EmojiAnimator.bearFrame(in: bounds, aspect: aspect)
-        let elephant = EmojiAnimator.elephantFrame(in: bounds, aspect: aspect)
+        let bear = EmojiAnimator.bearFrame(in: bounds, aspect: 1160.0 / 871.0)
 
         XCTAssertEqual(bear.midX, bounds.midX, accuracy: 0.01)
-        XCTAssertEqual(bear.minY, elephant.minY, accuracy: 0.01)
-        XCTAssertEqual(bear.size, elephant.size)
+        XCTAssertEqual(bear.minY, bounds.width * 0.015, accuracy: 0.01)
+        XCTAssertEqual(bear.height, bounds.height * EmojiAnimator.bearHeightShare, accuracy: 0.01)
         XCTAssertEqual(EmojiAnimator.bearLifetime, EmojiAnimator.claudePeekLifetime)
+    }
+
+    func testAllThreeLeadersFitOnScreenWithoutOverlapping() {
+        // The real artwork's aspects, on the Retina and on the usual projectors.
+        let screens = [CGSize(width: 1512, height: 982), CGSize(width: 1920, height: 1080),
+                       CGSize(width: 1920, height: 1200), CGSize(width: 3840, height: 1080),
+                       CGSize(width: 1024, height: 768), CGSize(width: 2560, height: 1440)]
+        for size in screens {
+            let bounds = CGRect(origin: .zero, size: size)
+            let elephant = EmojiAnimator.elephantFrame(in: bounds, aspect: 1082.0 / 881.0)
+            let panda = EmojiAnimator.pandaFrame(in: bounds, aspect: 1162.0 / 901.0)
+            let bear = EmojiAnimator.bearFrame(in: bounds, aspect: 1160.0 / 871.0)
+            for frame in [elephant, panda, bear] {
+                XCTAssertTrue(bounds.contains(frame), "\(size): \(frame) off screen")
+            }
+            XCTAssertFalse(elephant.intersects(panda), "\(size)")
+            XCTAssertFalse(elephant.intersects(bear), "\(size)")
+            XCTAssertFalse(panda.intersects(bear), "\(size)")
+            // Still a prop you can see from the back of the room.
+            XCTAssertGreaterThan(elephant.height, size.height * 0.3, "\(size)")
+        }
     }
 
     func testBearShipsCutOutWithAnAlphaChannel() throws {
