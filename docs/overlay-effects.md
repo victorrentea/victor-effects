@@ -1014,10 +1014,15 @@ chainsaw, the ECG pulse, the ☕ pot) only get the `▶️ effect` line.
   `/effect/confetti` falls like gravel. Climb is capped under the top edge, so no
   piece leaves the screen upward and fades mid-air. The tile is **`restartable`**
   and the shot is **non-tracked** (one container per shot, removed when its last
-  piece lands, ≤ 8 s), so hammering the tile stacks shots and nothing can stop or
-  block the next one. Silent: the tile's clip is the CC0 party-popper pop (a copy of
-  `Resources/confetti.mp3`). One `CATransaction` per shot with staggered
-  `beginTime`s, no `asyncAfter` per piece. `/effect/party-popper` fires one.
+  piece lands, ≤ 8 s), so hammering the tile stacks shots and nothing can stop
+  them. **Paced since 2026-12-10** (`PopperPacer`, `MoneyPacer`'s shape): driven
+  from the routed `/sound/play` path, not the press, so taps **queue** and go off at
+  least **0.3 s** apart plus **0–0.18 s** of random jitter, each pop (the CC0
+  party popper, a copy of `Resources/confetti.mp3`, layered so one never cuts the
+  last) struck together with its shot; an idle popper fires at once, and a tap
+  past **6** queued shots is dropped. The 🎉 cone stands wholly on screen and the
+  reach was widened ×1.2 the same day. One `CATransaction` per shot with staggered
+  `beginTime`s, no `asyncAfter` per piece. `/effect/party-popper` fires one, unpaced.
 - **🔫 Counter-Strike** (sfx #73 `73_counter_strike.mp3` → `counter-strike`,
   `showCounterStrike`): the two CT operators (a transparent PNG,
   `Resources/counter-strike.png`, **pre-trimmed to its opaque content** so there is

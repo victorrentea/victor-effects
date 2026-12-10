@@ -44,3 +44,30 @@ final class PartyPopperTests: XCTestCase {
         XCTAssertLessThan(life, PartyPopper.maxLife)
     }
 }
+
+/// 🎉 Hammered presses queue up and go off spaced, never on top of each other.
+final class PopperPacerTests: XCTestCase {
+    func testAnIdlePopperFiresAtOnce() {
+        var p = PopperPacer()
+        XCTAssertEqual(p.slot(at: 100, jitter: 0.1), 0)
+    }
+
+    func testTapsPileUpAtLeastMinGapApart() {
+        var p = PopperPacer()
+        var slots: [TimeInterval] = []
+        for i in 0..<5 { if let d = p.slot(at: 100 + Double(i) * 0.02) { slots.append(100 + Double(i) * 0.02 + d) } }
+        XCTAssertEqual(slots.count, 5, "five quick taps are five shots")
+        for (a, b) in zip(slots, slots.dropFirst()) {
+            XCTAssertGreaterThanOrEqual(b - a, PopperPacer.minGap - 0.000_1)
+            XCTAssertLessThanOrEqual(b - a, PopperPacer.minGap + PopperPacer.jitter.upperBound + 0.000_1)
+        }
+    }
+
+    func testAFullQueueDropsThePress() {
+        var p = PopperPacer()
+        var fired = 0
+        for _ in 0..<30 where p.slot(at: 100) != nil { fired += 1 }
+        XCTAssertLessThan(fired, 30)
+        XCTAssertGreaterThanOrEqual(fired, PopperPacer.maxQueued)
+    }
+}

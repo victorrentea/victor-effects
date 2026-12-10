@@ -51,7 +51,8 @@ enum PartyPopper {
         var elevation: CGFloat
         /// Half-width of the cone, degrees.
         var spread: CGFloat
-        /// How far across the screen the fastest piece would carry, fraction of width.
+        /// How far across the screen the fastest piece would carry, fraction of
+        /// width. Widened ×1.2 on 2026-12-10 (Victor: spread it further across).
         var reach: CGFloat
         var pieces: Int
 
@@ -64,15 +65,15 @@ enum PartyPopper {
             case .corner:
                 return Shot(side: side, height: height, originY: 0,
                             elevation: .random(in: 48...72), spread: wide ? 26 : .random(in: 10...16),
-                            reach: .random(in: 0.50...0.70), pieces: wide ? 120 : .random(in: 80...100))
+                            reach: .random(in: 0.60...0.84), pieces: wide ? 120 : .random(in: 80...100))
             case .low:
                 return Shot(side: side, height: height, originY: .random(in: 0.14...0.34),
                             elevation: .random(in: 28...52), spread: wide ? 24 : .random(in: 9...15),
-                            reach: .random(in: 0.55...0.80), pieces: wide ? 110 : .random(in: 75...95))
+                            reach: .random(in: 0.66...0.96), pieces: wide ? 110 : .random(in: 75...95))
             case .middle:
                 return Shot(side: side, height: height, originY: .random(in: 0.42...0.62),
                             elevation: .random(in: 6...30), spread: wide ? 22 : .random(in: 8...14),
-                            reach: .random(in: 0.60...0.85), pieces: wide ? 110 : .random(in: 70...90))
+                            reach: .random(in: 0.72...1.02), pieces: wide ? 110 : .random(in: 70...90))
             }
         }
 
@@ -254,7 +255,7 @@ enum PartyPopper {
         // the edge, the cone mostly on screen behind it.
         let back = popperSize * 0.32
         let centre = CGPoint(x: origin.x - cos(a) * back, y: origin.y - sin(a) * back)
-        let inset: CGFloat = popperSize * 0.40                      // most of it on screen
+        let inset: CGFloat = popperSize * 0.52                      // the whole cone on screen (Victor, 2026-12-10)
         layer.position = CGPoint(x: shot.side == .left ? max(centre.x, inset) : min(centre.x, origin.x - inset),
                                  y: max(centre.y, inset))
         let natural: CGFloat = shot.side == .left ? .pi / 4 : 3 * .pi / 4
@@ -310,9 +311,34 @@ enum PartyPopper {
     }
 }
 
+/// 🎉 The popper's rhythm: a press never fires on top of the previous shot.
+/// Presses pile up in a queue and go off at least `minGap` apart, plus a little
+/// random `jitter` so a queue of them sounds like a room popping, not a metronome
+/// (Victor, 2026-12-10). An idle popper fires at once. Only a press that would
+/// wait past `maxQueued` shots is dropped, so hammering the tile never leaves a
+/// long tail popping on after the hand has stopped. `MoneyPacer`'s shape.
+struct PopperPacer {
+    static let minGap: TimeInterval = 0.3
+    static let jitter: ClosedRange<TimeInterval> = 0...0.18
+    static let maxQueued = 6
+    static var maxWait: TimeInterval { Double(maxQueued) * (minGap + jitter.upperBound) }
+
+    private(set) var lastSlot: TimeInterval = -.infinity
+
+    /// Delay (seconds from `now`) at which this press's shot goes off, or nil
+    /// when the queue is full.
+    mutating func slot(at now: TimeInterval, jitter: TimeInterval = .random(in: Self.jitter)) -> TimeInterval? {
+        let at = max(now, lastSlot + Self.minGap + jitter)
+        guard at - now <= Self.maxWait + 0.000_1 else { return nil }
+        lastSlot = at
+        return at - now
+    }
+}
+
 extension EmojiAnimator {
-    /// 🎉 One party-popper shot (`/effect/party-popper`, tile #88). Silent — the
-    /// tile's own clip is the pop. Untracked and stackable: see `PartyPopper`.
+    /// 🎉 One party-popper shot, now (`/effect/party-popper`). Silent: tile #88
+    /// strikes its pop and this together at its `PopperPacer` slot
+    /// (`EffectsEngine.playSound`). Untracked and stackable: see `PartyPopper`.
     func showPartyPopper(_ shot: PartyPopper.Shot = .random()) {
         let scale = NSScreen.screens.first?.backingScaleFactor ?? 2.0
         let stage = stageLayer

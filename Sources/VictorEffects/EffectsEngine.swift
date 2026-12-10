@@ -53,6 +53,7 @@ final class EffectsEngine {
     /// 💸 #53's spacing between chings, and the ching's length once heard.
     private var moneyPacer = MoneyPacer()
     private var moneyChingLength: TimeInterval = 1.38
+    private var popperPacer = PopperPacer()
 
     // MARK: whip
 
@@ -856,6 +857,19 @@ final class EffectsEngine {
             } else {
                 animator.showMoneyRise()
             }
+            return remember(Int((delay + duration) * 1000))
+        }
+        // Tile #88 (🎉 party popper): presses queue up and go off at least
+        // `PopperPacer.minGap` apart with a little jitter, the pop and the shot
+        // struck together at that slot — layered, so a pop never cuts the last.
+        if name == "88_confetti.mp3" {
+            let now = ProcessInfo.processInfo.systemUptime
+            guard let delay = popperPacer.slot(at: now) else {
+                effectsInfo("🎉 press dropped — \(PopperPacer.maxQueued) shots already queued")
+                return remember(Int((popperPacer.lastSlot - now + 0.6) * 1000))
+            }
+            guard let duration = SoundManager.shared.playOverlappingTabletSound(name, after: delay, volume: volume) else { return nil }
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [animator] in animator.showPartyPopper() }
             return remember(Int((delay + duration) * 1000))
         }
         // Tile #31 (🕳️ iris close): silent by design, so it plays the gong
