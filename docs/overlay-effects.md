@@ -1026,7 +1026,8 @@ chainsaw, the ECG pulse, the ☕ pot) only get the `▶️ effect` line.
   **A crowd under it** (`PopperCheer`, 2026-12-10, Victor: the pop alone was "too
   violent"): one looping bed of cheering and clapping (`Resources/popper_cheer.wav`,
   CC0, flattened into a seamless 4.7 s WAV loop — an mp3 would click at every loop)
-  swells in over 1.2 s with the first shot, every shot pushes its end to when that
+  swells in gently over 2.6 s (two legs: a quarter of the level, then the rest) at
+  level 0.3 with the first shot, every shot pushes its end to when that
   shot's last piece lands, and it fades out over 1.8 s to end with the last piece;
   a shot during the fade swells it back up. However many presses, one crowd. The
   pop itself is ~6 dB down (`SoundManager.fileGain`). 🛑 stop-all fades the crowd

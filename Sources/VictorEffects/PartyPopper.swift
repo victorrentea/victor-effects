@@ -354,8 +354,11 @@ final class PopperCheer {
     static let popGain: Float = 0.5
     static let resource = "popper_cheer"
     /// The bed's level against the tablet volume: a background, not a second pop.
-    static let level: Float = 0.5
-    static let fadeIn: TimeInterval = 1.2
+    static let level: Float = 0.3
+    /// A gentle swell (Victor, 2026-12-10): a linear amplitude ramp sounds like it
+    /// arrives in its first half-second, so it rises in two legs — a slow quarter
+    /// of the level over `fadeIn × 0.5`, then the rest.
+    static let fadeIn: TimeInterval = 2.6
     static let fadeOut: TimeInterval = 1.8
 
     private var player: AVAudioPlayer?
@@ -377,12 +380,18 @@ final class PopperCheer {
             p.currentTime = 0
             p.play()
         }
-        if !p.isPlaying || fadingOut || p.volume < target {
-            p.setVolume(target, fadeDuration: Self.fadeIn)
-        }
+        let swell = fadingOut || p.volume < target
         fadingOut = false
         generation &+= 1
         let gen = generation
+        if swell {
+            let firstLeg = Self.fadeIn * 0.5
+            p.setVolume(max(p.volume, target * 0.25), fadeDuration: firstLeg)
+            DispatchQueue.main.asyncAfter(deadline: .now() + firstLeg) { [weak self, weak p] in
+                guard let self, let p, self.generation == gen, !self.fadingOut else { return }
+                p.setVolume(target, fadeDuration: Self.fadeIn - firstLeg)
+            }
+        }
         // Fade so the crowd is gone as the last piece lands.
         let fadeAt = max(0, until - Self.fadeOut - now)
         DispatchQueue.main.asyncAfter(deadline: .now() + fadeAt) { [weak self] in
