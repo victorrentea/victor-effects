@@ -476,6 +476,11 @@ were never held under the voice. 👁️ the Eye's music (a `CeilingPlayer`) is 
 `musicVolume × wedge` as well. Videos are played by addons, which
 asks `GET /voice/ceiling?key=video:<id>&volume=<v>` at play time (0.4 s timeout; no answer
 = its own level, logged) and keeps a live drag of the clip's bar under the same cap.
+A video's loudness comes from `videosDir` (its `videos.json`, the played window). **Until
+2026-12-10 no video was ever capped**: `config.json` still named the folder from before the
+`victor-macos-addons` → `victor-mac` rename, the manifest was not found, and every video
+answered `measured:false` = played at its own level. A configured `videosDir` with no
+`videos.json` is now logged as an error by the 🔺 pass.
 
 Every capped play is logged once, with what was taken off:
 

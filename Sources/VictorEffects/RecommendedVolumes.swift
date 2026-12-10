@@ -225,8 +225,16 @@ enum RecommendedVolumes {
         DispatchQueue.global(qos: .utility).async {
             let started = Date()
             var clips = soundClips(tiles: tiles)
-            if let videosDir, let data = FileManager.default.contents(atPath: videosDir.appendingPathComponent("videos.json").path) {
-                clips += videoClips(manifest: data, videosDir: videosDir)
+            // A configured folder without its manifest is not "sounds only": every
+            // video then goes unmeasured, i.e. never held under the voice. Said
+            // loudly — a stale path after a repo rename hid this for weeks.
+            var videosMissing = false
+            if let videosDir {
+                if let data = FileManager.default.contents(atPath: videosDir.appendingPathComponent("videos.json").path) {
+                    clips += videoClips(manifest: data, videosDir: videosDir)
+                } else {
+                    videosMissing = true
+                }
             }
             var c = LoudnessCache(file: cache)
             let results = measure(clips, cache: &c)
@@ -246,6 +254,9 @@ enum RecommendedVolumes {
                 cachedHash = hashOf(t)
                 VoiceCeiling.fileLoudness = files
                 for (k, r) in results { if case .failed(let why) = r { effectsError("🔺 no loudness for \(k): \(why)") } }
+                if videosMissing, let videosDir {
+                    effectsError("🔺 videosDir \(videosDir.path) has no videos.json — videos unmeasured, NOT held under the voice")
+                }
                 let silent = results.filter { $0.value == .silent }.keys.sorted()
                 effectsInfo("🔺 hints: ▲ on \(t.positions.count), ＋ on \(t.boosts.count) of \(t.maxima.count) clips, R = "
                     + (t.reference.map { String(format: "%.2f LUFS", $0) } ?? "-")
