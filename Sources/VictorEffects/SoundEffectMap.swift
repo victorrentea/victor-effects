@@ -39,6 +39,11 @@ enum SoundEffectMap {
         "27_clapping.mp3":       "applause",
         "42_saxophone.mp3":      "spiral-hearts",
         "89_fireworks.mp3":      "fireworks",
+        // Tile 88 (🎉, since 2026-12-10, beside the fireworks): a party popper
+        // goes off at the left or right edge, a different shot each press. The
+        // tile is `restartable`, so every tap fires another; each shot removes
+        // itself, so no onStop entry.
+        "88_confetti.mp3":       "party-popper",
         // Tile 87 (💣 "Fire in the hole!"): a pineapple grenade is lobbed in
         // from the bottom-left corner, bounces to the middle of the screen and
         // blows up there, with the nuke's boom. The clip is the shout alone, so

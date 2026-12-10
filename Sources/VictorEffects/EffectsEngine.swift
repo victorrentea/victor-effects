@@ -473,6 +473,10 @@ final class EffectsEngine {
         case "heart":         animator.spawnEmoji("❤️")
         case "confetti":      animator.spawnConfetti()
         case "corner-confetti": animator.spawnCornerConfetti()
+        // 🎉 Tile #88: one party-popper shot from the left or right edge per
+        // press — untracked and stackable, so a restartable tile can fire it
+        // as fast as a finger taps (`PartyPopper`).
+        case "party-popper":  animator.showPartyPopper()
         case "zorro":         animator.showZorro()
         case "laugh":         animator.showLaugh()
         case "sketch-arrow":  animator.showSketchArrow()

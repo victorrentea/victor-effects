@@ -1002,6 +1002,22 @@ chainsaw, the ECG pulse, the ☕ pot) only get the `▶️ effect` line.
   pictures, not `CATextLayer`s typeset 16 at a time. `53_rain.mp3` is intentionally
   **absent from `SoundEffectMap`** so a press = a single ching + single round (no
   double-trigger). `/test/money` and `/effect/money` call `showMoneyRise` directly.
+- **🎉 Party popper** (tile #88 `88_confetti.mp3` → `party-popper`, `PartyPopper`,
+  since 2026-12-10; #88's *All You Need Is Love* moved to #16 with the 🪄 magic wand
+  folded under it, so the popper sits right next to #89's fireworks): a 🎉 at the
+  **left or right edge** kicks back and throws ~70–120 paper pieces into the room.
+  **Every press is a different shot** (`Shot.random`): the edge, the height on it
+  (bottom corner aimed steeply in, lower third aimed up across, middle aimed almost
+  flat), the elevation, a tight jet or (1 in 4) a wide fan, the reach. The pieces
+  have **air drag**: they leave fast, stall, then drift down at a slow terminal speed
+  with sway and a tumble (squashed edge-on and back) — paper, where the older
+  `/effect/confetti` falls like gravel. Climb is capped under the top edge, so no
+  piece leaves the screen upward and fades mid-air. The tile is **`restartable`**
+  and the shot is **non-tracked** (one container per shot, removed when its last
+  piece lands, ≤ 8 s), so hammering the tile stacks shots and nothing can stop or
+  block the next one. Silent: the tile's clip is the CC0 party-popper pop (a copy of
+  `Resources/confetti.mp3`). One `CATransaction` per shot with staggered
+  `beginTime`s, no `asyncAfter` per piece. `/effect/party-popper` fires one.
 - **🔫 Counter-Strike** (sfx #73 `73_counter_strike.mp3` → `counter-strike`,
   `showCounterStrike`): the two CT operators (a transparent PNG,
   `Resources/counter-strike.png`, **pre-trimmed to its opaque content** so there is

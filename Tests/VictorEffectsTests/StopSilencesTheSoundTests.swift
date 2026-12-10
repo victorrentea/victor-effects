@@ -96,9 +96,10 @@ final class StopSilencesTheSoundTests: XCTestCase {
     /// re-press then stops nothing on the desktop, silently. The list is what is
     /// left of that today, and is a to-do, not a feature: `fear`'s face and
     /// `broken-glass` are not tracked (they run out in under 5 s), `alarm` is
-    /// stopped by the clients' own `/alarm/stop`, and `money` stacks.
+    /// stopped by the clients' own `/alarm/stop`, and `money` and the 🎉
+    /// `party-popper` stack (restartable tiles: a re-press fires another round).
     func testEveryTileCanBeReachedByItsName() throws {
-        let knownGaps: Set<String> = ["fear", "broken-glass", "alarm", "money"]
+        let knownGaps: Set<String> = ["fear", "broken-glass", "alarm", "money", "party-popper"]
         let swift = try source("EmojiAnimator.swift")
         let one = try body(of: "func stopEffect(named name: String)", in: swift)
         let unreachable = Set(EffectsCatalog.assets.compactMap(EffectsCatalog.effectName(forAsset:)))

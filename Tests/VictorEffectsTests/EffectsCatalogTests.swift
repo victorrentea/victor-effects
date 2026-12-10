@@ -17,7 +17,7 @@ import XCTest
 /// promise being made, so the diff says "and this tile gains a star" out loud.
 final class EffectsCatalogTests: XCTestCase {
 
-    /// Asset → the effect its tile fires on the desktop. 59 tiles, 54 of the 91 on layer A plus 19b, 49b, 54b, 55b and 87b (55b, the 🤖 Terminator under #55, gained the skull rising out of the flames on 2026-12-09; #57 gained the ✅ green tick on 2026-11-16; 87b, the 💩 grenade under #87, on 2026-11-13; #87 gained the 💣 grenade on 2026-11-12; 19b and 49b were #19's and #49's alternating second takes until 2026-11-12, now presses of their own under them, firing their host's effect; #7 gained the 🔴 red button and #9 the 🙏 hands and praying men on 2026-11-05; #12 gained the 🦗 cricket and moon on 2026-11-04; the 🌊 tsunami folded under #55 arrived with its effect on 2026-10-30; #35 gained the ✋ stop signs on 2026-10-30; #61 gained the 😇 light from heaven; #39 gained the 💀 skull boom when it replaced the dreamer song; #44 lost its 🤣 laugh when it became the barking chihuahua, and got the 🐕 barking dogs back on 2026-10-26; #63 gained the 🚨 beacon).
+    /// Asset → the effect its tile fires on the desktop. 60 tiles, 55 of the 91 on layer A plus 19b, 49b, 54b, 55b and 87b (#88 became the 🎉 party popper beside the fireworks on 2026-12-10, its old song moving to #16; 55b, the 🤖 Terminator under #55, gained the skull rising out of the flames on 2026-12-09; #57 gained the ✅ green tick on 2026-11-16; 87b, the 💩 grenade under #87, on 2026-11-13; #87 gained the 💣 grenade on 2026-11-12; 19b and 49b were #19's and #49's alternating second takes until 2026-11-12, now presses of their own under them, firing their host's effect; #7 gained the 🔴 red button and #9 the 🙏 hands and praying men on 2026-11-05; #12 gained the 🦗 cricket and moon on 2026-11-04; the 🌊 tsunami folded under #55 arrived with its effect on 2026-10-30; #35 gained the ✋ stop signs on 2026-10-30; #61 gained the 😇 light from heaven; #39 gained the 💀 skull boom when it replaced the dreamer song; #44 lost its 🤣 laugh when it became the barking chihuahua, and got the 🐕 barking dogs back on 2026-10-26; #63 gained the 🚨 beacon).
     private let expected: [String: String] = [
         "02_siren.mp3":          "alarm",          // the one toggled overlay, via /alarm/*
         "03_explosion.mp3":      "explosion",
@@ -76,6 +76,7 @@ final class EffectsCatalogTests: XCTestCase {
         "78_projector.mp3":      "sepia",
         "87_grenade.mp3":        "grenade",        // 💣 lobbed in from the corner, blows up mid-screen
         "87b_poop_grenade.mp3":  "poop-grenade",   // 💩 the same grenade, full of shit: splats, and a 💩 in the hole
+        "88_confetti.mp3":       "party-popper",   // 🎉 a popper at the left or right edge, one shot per press
         "89_fireworks.mp3":      "fireworks",
         "90_breaking-glass.mp3": "broken-glass",
     ]
