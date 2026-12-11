@@ -318,9 +318,11 @@ enum PartyPopper {
 /// (Victor, 2026-12-10). An idle popper fires at once. Only a press that would
 /// wait past `maxQueued` shots is dropped, so hammering the tile never leaves a
 /// long tail popping on after the hand has stopped. `MoneyPacer`'s shape.
+/// 2026-12-11: the whole spacing cut to 30 % (0.3 s + 0–0.18 s before) — a fast
+/// hand on the tile should hear a fast volley, not a queue draining behind it.
 struct PopperPacer {
-    static let minGap: TimeInterval = 0.3
-    static let jitter: ClosedRange<TimeInterval> = 0...0.18
+    static let minGap: TimeInterval = 0.09
+    static let jitter: ClosedRange<TimeInterval> = 0...0.054
     static let maxQueued = 6
     static var maxWait: TimeInterval { Double(maxQueued) * (minGap + jitter.upperBound) }
 
