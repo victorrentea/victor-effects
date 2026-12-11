@@ -209,7 +209,7 @@ final class SoundCaptionsTests: XCTestCase {
         }
         XCTAssertTrue(pressable.contains { $0.0.hasSuffix("b") }, "no layer-B tile seen — is `under` still parsed?")
         for (n, asset) in pressable {
-            if SoundCaptions.uncaptioned.contains(asset) { continue }
+            if asset.isEmpty || SoundCaptions.uncaptioned.contains(asset) { continue }   // a blank slot
             XCTAssertNotNil(SoundCaptions.table[asset], "\(n) \(asset) has no line in SoundCaptions.table")
         }
     }

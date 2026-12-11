@@ -29,6 +29,10 @@ struct Tile: Codable, Equatable {
     /// optional of itself; there is never more than one.
     private let underStorage: [Tile]
     var under: Tile? { underStorage.first }
+    /// A slot kept empty on purpose (`"asset": ""`): drawn as a plain tile,
+    /// pressing it does nothing, and nothing measures or captions it. #48 since
+    /// 2026-12-11, held for a sound still to be chosen.
+    var isBlank: Bool { asset.isEmpty }
 
     enum CodingKeys: String, CodingKey { case n, asset, image, label, restartable, copyright, under }
 

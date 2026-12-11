@@ -94,7 +94,7 @@ enum RecommendedVolumes {
     static func soundClips(tiles: [Tile], resolve: (String) -> URL? = { SoundManager.shared.originalURL(for: $0) }) -> [Clip] {
         var seen = Set<String>()
         var out: [Clip] = []
-        for tile in tiles.flatMap({ [$0] + ($0.under.map { [$0] } ?? []) }) where seen.insert(tile.asset).inserted {
+        for tile in tiles.flatMap({ [$0] + ($0.under.map { [$0] } ?? []) }) where !tile.isBlank && seen.insert(tile.asset).inserted {
             let names = TileAudio.files(forTile: tile.asset, exists: { resolve($0) != nil })
             guard !names.isEmpty else { continue }
             let files = names.map { resolve($0) ?? URL(fileURLWithPath: "/missing").appendingPathComponent($0) }

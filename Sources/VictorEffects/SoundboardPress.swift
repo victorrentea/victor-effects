@@ -64,6 +64,10 @@ final class SoundboardPress {
     /// answers with, which doubles as a description of what happened.
     @discardableResult
     func press(_ tile: Tile) -> String {
+        // A blank slot (`Tile.isBlank`) has nothing to play.
+        if tile.isBlank {
+            return "{\"ok\":true,\"n\":\(tile.n),\"asset\":\"\",\"action\":\"blank\"}"
+        }
         // Re-pressing a tile that is playing stops IT (and only it) — unless the
         // tile is restartable (#53 money), which falls through to the start path
         // and so replays from the top, stacking a fresh round of the effect.

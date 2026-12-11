@@ -146,7 +146,7 @@ final class RecommendedVolumesTests: XCTestCase {
         let tilesData = try XCTUnwrap(FileManager.default.contents(atPath: soundsDir.appendingPathComponent("tiles.json").path))
         let tiles = try XCTUnwrap(TilesManifest.parse(tilesData)).tiles
         var clips = RecommendedVolumes.soundClips(tiles: tiles)
-        var expected = Set(tiles.flatMap { [$0.asset] + ($0.under.map { [$0.asset] } ?? []) })
+        var expected = Set(tiles.flatMap { [$0.asset] + ($0.under.map { [$0.asset] } ?? []) }.filter { !$0.isEmpty })
             .subtracting(TileAudio.synthesized)
         var videoKeys = Set<String>()
         if let data = FileManager.default.contents(atPath: videosDir.appendingPathComponent("videos.json").path) {

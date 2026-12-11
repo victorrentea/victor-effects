@@ -239,7 +239,7 @@ in `tiles/` — no code change on either end.
 |---|---|---|
 | `columns` | int | grid width; **13** if missing or ≤ 0 |
 | `n` | int | the number drawn in the tile's corner, and how `/test/thumbnail-panel/press/<n>` addresses it |
-| `asset` | string | filename inside `soundsDir` |
+| `asset` | string | filename inside `soundsDir`; `""` (with `"image": ""`) is a **blank slot** kept for a sound still to come (`Tile.isBlank`, #48 since 2026-12-11): a plain tile, a press does nothing, nothing measures or captions it |
 | `image` | string | image path **relative to `soundsDir`** |
 | `effect` | string? | **added by `GET /tiles`, never present in the file** — the desktop effect this tile also fires (see **the ⭐ catalogue**). A stale copy written into the file by some older tool is overwritten, so the catalogue stays the only source |
 | `label` | string? | optional word drawn across the tile |
