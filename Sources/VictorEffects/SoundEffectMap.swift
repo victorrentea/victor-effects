@@ -21,9 +21,9 @@ enum SoundEffectMap {
         // one howl lasting exactly the clip. Self-terminating and non-looping,
         // so no onStop entry.
         "04_wolf.mp3":           "wolf-howl",
-        // Tile 7: the pointer is a red button for as long as the clip runs.
-        // A click plants a big one; hitting that blows it up (`RedButtonOverlay`).
-        "07_animated_phone.mp3": "red-button",
+        // Tile 7 ("What does this button do?") has no desktop effect since
+        // 2026-12-10 (Victor took the 🔴 red button off it). The overlay is still
+        // reachable as `/effect/red-button` (`RedButtonOverlay`).
         // Tile 12 (🦗 cricket): the cricket, the moon and the stars in the same
         // corner, as a keyed video the clip's length long. Ends itself; the onStop
         // entry below is what takes it off when the sound is cut short.

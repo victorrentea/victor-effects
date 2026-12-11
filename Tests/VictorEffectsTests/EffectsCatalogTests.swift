@@ -17,13 +17,12 @@ import XCTest
 /// promise being made, so the diff says "and this tile gains a star" out loud.
 final class EffectsCatalogTests: XCTestCase {
 
-    /// Asset → the effect its tile fires on the desktop. 60 tiles, 55 of the 91 on layer A plus 19b, 49b, 54b, 55b and 87b (#88 became the 🎉 party popper beside the fireworks on 2026-12-10, its old song moving to #16; 55b, the 🤖 Terminator under #55, gained the skull rising out of the flames on 2026-12-09; #57 gained the ✅ green tick on 2026-11-16; 87b, the 💩 grenade under #87, on 2026-11-13; #87 gained the 💣 grenade on 2026-11-12; 19b and 49b were #19's and #49's alternating second takes until 2026-11-12, now presses of their own under them, firing their host's effect; #7 gained the 🔴 red button and #9 the 🙏 hands and praying men on 2026-11-05; #12 gained the 🦗 cricket and moon on 2026-11-04; the 🌊 tsunami folded under #55 arrived with its effect on 2026-10-30; #35 gained the ✋ stop signs on 2026-10-30; #61 gained the 😇 light from heaven; #39 gained the 💀 skull boom when it replaced the dreamer song; #44 lost its 🤣 laugh when it became the barking chihuahua, and got the 🐕 barking dogs back on 2026-10-26; #63 gained the 🚨 beacon).
+    /// Asset → the effect its tile fires on the desktop. 59 tiles, 54 of the 91 on layer A plus 19b, 49b, 54b, 55b and 87b (#7 lost the 🔴 red button on 2026-12-10, Victor's call; #88 became the 🎉 party popper beside the fireworks on 2026-12-10, its old song moving to #16; 55b, the 🤖 Terminator under #55, gained the skull rising out of the flames on 2026-12-09; #57 gained the ✅ green tick on 2026-11-16; 87b, the 💩 grenade under #87, on 2026-11-13; #87 gained the 💣 grenade on 2026-11-12; 19b and 49b were #19's and #49's alternating second takes until 2026-11-12, now presses of their own under them, firing their host's effect; #7 gained the 🔴 red button and #9 the 🙏 hands and praying men on 2026-11-05; #12 gained the 🦗 cricket and moon on 2026-11-04; the 🌊 tsunami folded under #55 arrived with its effect on 2026-10-30; #35 gained the ✋ stop signs on 2026-10-30; #61 gained the 😇 light from heaven; #39 gained the 💀 skull boom when it replaced the dreamer song; #44 lost its 🤣 laugh when it became the barking chihuahua, and got the 🐕 barking dogs back on 2026-10-26; #63 gained the 🚨 beacon).
     private let expected: [String: String] = [
         "02_siren.mp3":          "alarm",          // the one toggled overlay, via /alarm/*
         "03_explosion.mp3":      "explosion",
         "04_wolf.mp3":           "wolf-howl",      // 🐺 one howl at the moon, bottom-left
         "06_copyright_cartoon.mp3": "magnifier",  // 🔍 the Pink Panther's glass, on the pointer
-        "07_animated_phone.mp3": "red-button",     // 🔴 the pointer plants buttons that blow up
         "08_scream_man.mp3":     "fear",
         "09_ave_maria.mp3":      "ave-maria",      // 🙏 in-clip: the hymn runs on for what the clicks need
         "10_red_phone.mp3":      "phone-ring",

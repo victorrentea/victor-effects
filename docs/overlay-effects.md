@@ -77,7 +77,7 @@ disarms it through the same `stopAll()` that clears everything else —
 the Bluetooth warm, after which the tap stops gating. The whip has no deadline
 of its own, so the price is that the status item shows 🛑 for as long as the
 whip is out: `docs/whip.md`. **🫰 Snap** (⌃⇧W from the whip) is the same kind of
-mode, and tile #9's **🙏 pray** and tile #7's **🔴 red button** take the pointer
+mode, and tile #9's **🙏 pray** and the **🔴 red button** (`/effect/red-button`) take the pointer
 the same way; they all count (`snapIsShowing`, `prayIsShowing`,
 `RedButtonController.isUp`).
 
@@ -542,8 +542,9 @@ running. An effect whose `off` never comes is one that outlived its moment;
 an `on` after a `🛑` or a `⏸️` is one that got in through a door the gate
 missed. Overlays that live outside `activeEffects` (the 🕳️ iris, the 🪚
 chainsaw, the ECG pulse, the ☕ pot) only get the `▶️ effect` line.
-- **🔴 Red button** (tile #7 `07_animated_phone.mp3` → `red-button`,
-  `RedButtonOverlay.swift`, 2026-11-05; a button that merely grew out of the
+- **🔴 Red button** (`/effect/red-button` only, `RedButtonOverlay.swift`, 2026-11-05;
+  it was tile #7 `07_animated_phone.mp3`'s effect until 2026-12-10, when Victor took
+  it off the tile — the clip now plays alone; a button that merely grew out of the
   pointer was taken off this tile before): while the clip runs the pointer is a
   45 pt button, the 90 px Victor marked on the Retina. A click plants it 5× bigger
   and gives the arrow back; over it the arrow turns into a 👆 and the button goes
