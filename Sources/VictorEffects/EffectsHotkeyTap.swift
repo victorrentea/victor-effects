@@ -238,6 +238,10 @@ final class EffectsHotkeyTap {
     /// (`ThumbnailPanel.deliverTapClick`), and a click on the board must not
     /// fall through to the window hidden under it either.
     var onPanelClick: ((Bool, CGPoint) -> Void)?
+    /// A left button went down off the board while #53's money is rising
+    /// (`MoneyBurst.window`), at this Quartz point. Called on main. The click
+    /// is NOT swallowed.
+    var onMoneyClick: ((CGPoint) -> Void)?
     /// The pointer moved over the board — the moment to (re)pin its hand.
     /// Called on main; the move itself passes through.
     var onPointerOverPanel: (() -> Void)?
@@ -307,7 +311,14 @@ final class EffectsHotkeyTap {
 
         switch type {
         case .leftMouseDown:
-            guard PanelHitBox.shared.contains(event.location) else { return passThrough }
+            guard PanelHitBox.shared.contains(event.location) else {
+                // 💸 Observed, never taken: the click still lands where he aimed.
+                if MoneyBurst.window.isOpen() {
+                    let point = event.location
+                    DispatchQueue.main.async { [weak self] in self?.onMoneyClick?(point) }
+                }
+                return passThrough
+            }
             panelClickOwned = true
             let point = event.location
             DispatchQueue.main.async { [weak self] in self?.onPanelClick?(true, point) }

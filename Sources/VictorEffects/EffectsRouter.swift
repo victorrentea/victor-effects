@@ -113,6 +113,9 @@ final class EffectsRouter {
     case panelHover(NSPoint?)
         /// `/test/thumbnail-panel/cursor` — why the pointer is the shape it is.
         case panelCursor
+        /// `/test/money-click?x=&y=` — a left click at this Quartz point while
+        /// #53's money rises (`MoneyBurst`), without taking the mouse.
+        case moneyClick(CGPoint)
         case state
         case configReload
         case unknown
@@ -252,6 +255,9 @@ final class EffectsRouter {
         case "/test/thumbnail-panel":       return .panelShow(page(q("page")))
         case "/test/thumbnail-panel/hide":  return .panelHide
         case "/test/thumbnail-panel/cursor":  return .panelCursor
+        case "/test/money-click":
+            guard let xs = q("x"), let ys = q("y"), let x = Double(xs), let y = Double(ys) else { return .unknown }
+            return .moneyClick(CGPoint(x: x, y: y))
         case "/test/thumbnail-panel/hover":
             if let xs = q("x"), let ys = q("y"), let x = Double(xs), let y = Double(ys) {
                 return .panelHover(NSPoint(x: x, y: y))
@@ -597,6 +603,12 @@ final class EffectsRouter {
 
         case .panelCursor:
             return .json(PanelCursor.diagnosticJSON())
+
+        case .moneyClick(let point):
+            // The tap's own rule: only while the money is in the air.
+            guard MoneyBurst.window.isOpen() else { return .json("{\"ok\":false,\"reason\":\"no-money-rising\"}") }
+            engine.animator.showMoneyBurst(quartz: point)
+            return .json("{\"ok\":true}")
 
         case .panelHover(let point):
             guard let hover = onPanelHover else { return .json("{\"ok\":false,\"reason\":\"no-panel\"}", status: 503) }

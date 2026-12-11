@@ -2736,6 +2736,7 @@ class EmojiAnimator {
     func showMoneyRise(count: Int = 16) {
         let bounds = hostLayer.bounds
         let scale = NSScreen.screens.first?.backingScaleFactor ?? 2.0
+        MoneyBurst.window.open()   // 💸 a click now bursts cash (`showMoneyBurst`)
 
         for _ in 0..<count {
             // Stagger the burst over ~0.5s so the round reads as a swarm, not a row.
@@ -2802,6 +2803,78 @@ class EmojiAnimator {
                 CATransaction.commit()
             }
         }
+    }
+
+    /// 💸 A click while the money rises: a little explosion of bills out of the
+    /// click point (a Quartz point, top-left origin), each kicked outward then
+    /// floating up and fading (`MoneyBurst`). A click on another screen does
+    /// nothing. Every bill removes itself when its climb ends.
+    func showMoneyBurst(quartz q: CGPoint) {
+        guard let screen = Screens.overlayScreen(), let primary = NSScreen.screens.first else { return }
+        let cocoa = CGPoint(x: q.x, y: primary.frame.height - q.y)
+        let f = screen.frame, b = hostLayer.bounds
+        guard f.contains(cocoa), f.width > 0, f.height > 0 else { return }
+        let hostPoint = CGPoint(x: (cocoa.x - f.minX) / f.width * b.width,
+                                y: (cocoa.y - f.minY) / f.height * b.height)
+        let stage = stageLayer
+        let origin = stage.superlayer === hostLayer ? stage.convert(hostPoint, from: hostLayer) : hostPoint
+        let scale = NSScreen.screens.first?.backingScaleFactor ?? 2.0
+
+        CATransaction.begin()
+        for piece in MoneyBurst.pieces() {
+            let layer = CALayer()
+            layer.contents = EmojiAnimator.moneyEmojiImage(EmojiAnimator.moneyEmojis.randomElement()!, scale: scale)
+            layer.contentsGravity = .resizeAspect
+            layer.contentsScale = scale
+            layer.frame = CGRect(x: origin.x - piece.size / 2, y: origin.y - piece.size / 2,
+                                 width: piece.size, height: piece.size)
+            stage.addSublayer(layer)
+
+            let d = piece.duration
+            let kicked = CGPoint(x: origin.x + piece.burst.dx, y: origin.y + piece.burst.dy)
+            var values = [NSValue(point: origin), NSValue(point: kicked)]
+            var keyTimes: [NSNumber] = [0, NSNumber(value: MoneyBurst.burstSeconds / d)]
+            var timings = [CAMediaTimingFunction(name: .easeOut)]
+            let steps = 12
+            for s in 1...steps {
+                let t = CGFloat(s) / CGFloat(steps)
+                let up = piece.rise * (1 - pow(1 - t, 1.6))   // slows as it climbs
+                values.append(NSValue(point: CGPoint(x: kicked.x + piece.sway * sin(t * .pi),
+                                                     y: kicked.y + up)))
+                keyTimes.append(NSNumber(value: MoneyBurst.burstSeconds / d + (1 - MoneyBurst.burstSeconds / d) * Double(t)))
+                timings.append(CAMediaTimingFunction(name: .linear))
+            }
+            let move = CAKeyframeAnimation(keyPath: "position")
+            move.values = values
+            move.keyTimes = keyTimes
+            move.timingFunctions = timings
+
+            let pop = CABasicAnimation(keyPath: "transform.scale")
+            pop.fromValue = 0.3
+            pop.toValue = 1.0
+            pop.duration = MoneyBurst.burstSeconds
+            pop.timingFunction = CAMediaTimingFunction(name: .easeOut)
+
+            let spin = CABasicAnimation(keyPath: "transform.rotation.z")
+            spin.fromValue = 0
+            spin.toValue = Double.random(in: -0.5...0.5) * .pi
+
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = 1.0
+            fade.toValue = 0.0
+            fade.beginTime = d * 0.55
+            fade.duration = d * 0.45
+            fade.fillMode = .forwards
+
+            let group = CAAnimationGroup()
+            group.animations = [move, pop, spin, fade]
+            group.duration = d
+            group.fillMode = .forwards
+            group.isRemovedOnCompletion = false
+            layer.add(group, forKey: "moneyBurst")
+            DispatchQueue.main.asyncAfter(deadline: .now() + d) { [weak layer] in layer?.removeFromSuperlayer() }
+        }
+        CATransaction.commit()
     }
 
     // MARK: - 🕳️ Iris close (toggle: press to close the screen into black, press again to fade it back)
@@ -16224,6 +16297,8 @@ class EmojiAnimator {
     // MARK: - Stop all active effects (called when tablet stops any sound)
 
     func stopAllActiveEffects() {
+        // 💸 Clicks stop bursting cash the moment the room is told "stop".
+        MoneyBurst.window.close()
         // The spiral-hearts beating cursor lives OUTSIDE activeEffects (it's a
         // standalone hostLayer sublayer with its own follow timer), so the loop
         // below would drop the rising hearts but leave it beating forever. Tear

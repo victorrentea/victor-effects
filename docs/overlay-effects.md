@@ -1003,6 +1003,13 @@ chainsaw, the ECG pulse, the ☕ pot) only get the `▶️ effect` line.
   pictures, not `CATextLayer`s typeset 16 at a time. `53_rain.mp3` is intentionally
   **absent from `SoundEffectMap`** so a press = a single ching + single round (no
   double-trigger). `/test/money` and `/effect/money` call `showMoneyRise` directly.
+  **Click the money (since 2026-12-11, `MoneyBurst`):** while a round can still be
+  on screen (4.1 s after the last `showMoneyRise`, `MoneyBurst.window`), a left
+  click anywhere on the overlay screen throws ~9 smaller bills out of the click
+  point, fanned mostly upward, which then rise and fade (1.6–2.3 s, self-removing).
+  The click is **observed, never taken** — `EffectsHotkeyTap` hands the point over
+  and passes the event on, so it still lands where he aimed; a click on another
+  screen does nothing, and stop-all closes the window. No sound of its own.
 - **🎉 Party popper** (tile #88 `88_confetti.mp3` → `party-popper`, `PartyPopper`,
   since 2026-12-10; #88's *All You Need Is Love* moved to #16 with the 🪄 magic wand
   folded under it, so the popper sits right next to #89's fireworks): a 🎉 at the
@@ -1018,7 +1025,8 @@ chainsaw, the ECG pulse, the ☕ pot) only get the `▶️ effect` line.
   piece lands, ≤ 8 s), so hammering the tile stacks shots and nothing can stop
   them. **Paced since 2026-12-10** (`PopperPacer`, `MoneyPacer`'s shape): driven
   from the routed `/sound/play` path, not the press, so taps **queue** and go off at
-  least **0.3 s** apart plus **0–0.18 s** of random jitter, each pop (the CC0
+  least **0.09 s** apart plus **0–0.054 s** of random jitter (30 % of the first
+  day's 0.3 s + 0–0.18 s, 2026-12-11: a fast hand wants a fast volley), each pop (the CC0
   party popper, a copy of `Resources/confetti.mp3`, layered so one never cuts the
   last) struck together with its shot; an idle popper fires at once, and a tap
   past **6** queued shots is dropped. The 🎉 cone stands wholly on screen and the

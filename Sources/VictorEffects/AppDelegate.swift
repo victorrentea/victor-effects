@@ -133,6 +133,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // deliver them to the panel (`ThumbnailPanel.deliverTapClick`).
         tap.onPanelClick = { [weak self] down, point in self?.panelController.tapClick(down: down, at: point) }
         tap.onPointerOverPanel = { [weak self] in self?.panelController.pointerOverPanel() }
+        tap.onMoneyClick = { [weak self] point in self?.engine.animator.showMoneyBurst(quartz: point) }
 
         if tap.start() {
             menuBar.setAccessibilityTrusted(true)
