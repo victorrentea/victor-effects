@@ -516,7 +516,7 @@ Mirrored from `MainActivity.renderVideoTiles`, not invented:
 | width vs a sound tile | 1× | **1.86×** (13 ÷ 7) |
 | `padding` / `gap` | 10 / 6 | the same — they are one decision |
 | `#NN` | white bold at 10% of the tile | white bold at 10% of the **sound** tile |
-| label | optional word, centred | **the title**, centred across the picture, at 20% of the tile |
+| label | optional word, centred | **the title**, centred across the picture, **styled as a sound label** (28 % of the **sound** tile, wrapped, never "…") |
 | FX badge | top-right when the asset animates the desktop | — (videos are not in the catalogue) |
 | hover / press | green / red fill of the surrounding gutter, out to the neighbours or to the rim of the board — the same mark on both pages, and neither moves the picture ||
 
@@ -531,17 +531,18 @@ Mirrored from `MainActivity.renderVideoTiles`, not invented:
 - **The title sits across the picture, not under it.** A frame grabbed at the
   snippet's own start second is rarely legible enough to name the clip on its own,
   and a caption under the picture would cost a line of height on every row.
-- **And it is set at the tablet's own size: 20 % of the tile's width**
-  (`VideoTileView.titleSizeRatio`), bold white with a black shadow, centred. It
-  was 10 %, from a comment reading "the tablet's 48 px on a ~494 px cell" — but
-  `textSize = 48f` on a Kotlin `TextView` is **sp, not px**, and on the board
-  (density override 200, i.e. 1.25, times Victor's 1.3 font scale) that is ≈ 78 px
-  of type on a cell of (2000 − 2×13 − 4×15) ÷ 5 ≈ 382 px. The panel had been
-  drawing the titles at half the size of the ones in the room. Since the sixth
-  column (2026-10-23; a seventh on 2026-10-24) the tablet sets `240 ÷ SNIPPETS_PER_ROW` sp — the same 20 %,
-  so this ratio did not move. A ratio and never
-  a point size, for the same reason as the `#NN` badge: the cell is whatever seven
-  across leaves on the screen the panel opens on.
+- **And it is written exactly like a sound tile's label** (2026-12-12, Victor:
+  "aspectul videourilor să fie același ca la thumbnailurile de sound effects"):
+  `TileView.outlinedText` (bold white, black shadow all round, no offset), at
+  `VideoTileView.labelSizeRatio` = **28 % of the sound tile** (`badgeUnit`, as for
+  `#NN`) — so a word on page 2 is the size of a word on page 1. A title that does
+  not fit **wraps at word boundaries**; only what still does not fit shrinks
+  (`VideoTileView.titleLayout`, pure, `testTheVideoTitleIsASoundLabel`). Before it
+  was 20 % of the *video* tile's width (the tablet's 48 sp), one line, an offset
+  shadow and an ellipsis — "Hyperop…", "Feel it c…" beside sound labels that never
+  lose a letter. The tile's ground is `TileView`'s grey, not black. **The panel no
+  longer copies the tablet's title size here** — the two boards now differ on
+  purpose in this one row.
 - **Tile widths are whole multiples of 16** (`widthQuantum`). Not tidiness — it is
   what makes hugging *stable*: the panel measures the grid, shortens its frame to
   the answer and measures again at that height, and a cell whose height was

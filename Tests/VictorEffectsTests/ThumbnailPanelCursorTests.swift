@@ -417,14 +417,22 @@ final class ThumbnailPanelCursorTests: XCTestCase {
                       "the badge must scale off the tile width, never a fixed point size")
     }
 
-    /// The video title was half the tablet's: `textSize = 48f` on a TextView is
-    /// **sp**, and the panel had copied it as px.
-    func testTheVideoTitleIsTheTabletsSize() {
-        XCTAssertEqual(VideoTileView.titleSizeRatio, 0.20, accuracy: 0.001,
-                       "48 sp at density 1.25 × font scale 1.3 on a 382 px cell ≈ 0.20 of the tile")
-        let m = VideoGridView.metrics(fitting: NSSize(width: 2560, height: 1415), count: 5)
-        let size = m.cellWidth * VideoTileView.titleSizeRatio
-        XCTAssertLessThan(size, m.cellHeight / 2,
-                          "a title taller than half the 16:9 cell would swallow the thumbnail")
+    /// The video title is written like a sound tile's label (2026-12-12): the
+    /// same type size off the SOUND tile, wrapped rather than truncated with "…".
+    func testTheVideoTitleIsASoundLabel() {
+        let size = NSSize(width: 1152, height: 449)
+        let m = VideoGridView.metrics(fitting: size, count: 35)
+        let unit = VideoGridView.badgeUnit(fitting: size)
+        let short = VideoTileView.titleLayout("Friday", width: m.cellWidth, height: m.cellHeight, unit: unit)
+        XCTAssertEqual(short.lines, ["Friday"])
+        XCTAssertEqual(short.size, max(10, unit * 0.28), accuracy: 0.01,
+                       "a title that fits is the sound label's own size")
+        let long = VideoTileView.titleLayout("Hyperoptimized Engineer",
+                                             width: m.cellWidth, height: m.cellHeight, unit: unit)
+        XCTAssertEqual(long.lines.joined(separator: " "), "Hyperoptimized Engineer",
+                       "every word is kept — no ellipsis")
+        XCTAssertGreaterThan(long.lines.count, 1, "a long title wraps")
+        XCTAssertLessThanOrEqual(TileView.widest(long.lines, size: long.size), m.cellWidth * 0.92)
+        XCTAssertLessThanOrEqual(long.size * (1.2 * CGFloat(long.lines.count) + 0.2), m.cellHeight * 0.92)
     }
 }

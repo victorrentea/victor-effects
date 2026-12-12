@@ -278,7 +278,7 @@ final class VideoTileView: NSView {
     private let gutterLayer = CALayer()
     private let borderLayer = CALayer()
     private let numberLayer = CATextLayer()
-    private let titleLayer = CATextLayer()
+    private let titleLayer = TileView.outlinedText("")
     private var trackingArea: NSTrackingArea?
     private var isHovered = false
     private var isPressed = false
@@ -296,18 +296,57 @@ final class VideoTileView: NSView {
     /// `VideoGridView.badgeUnit`.
     var badgeUnit: CGFloat = 0 { didSet { if badgeUnit != oldValue { needsLayout = true } } }
 
-    /// The title's type size **as a fraction of the tile's width**, matched to
-    /// the tablet.
+    /// **The title is written exactly like a sound tile's label** (Victor,
+    /// 2026-12-12: "aspectul videourilor să fie același ca la thumbnailurile de
+    /// sound effects"): `TileView.outlinedText` — bold white, black shadow all
+    /// round — at `labelSizeRatio` of the **sound** tile (`badgeUnit`, the same
+    /// unit the `#NN` badge uses), never of this wider 16:9 cell, so a word on
+    /// page 2 is the size of a word on page 1.
     ///
-    /// This was 0.10, from a comment reading "the tablet's 48 px on a ~494 px
-    /// cell" — and the 48 in `buildSnippetTile` is `textSize = 48f` on a
-    /// `TextView`, which is **sp, not px**. On the board (density override 200,
-    /// i.e. 1.25, and Victor's font scale 1.3) that is 48 × 1.625 ≈ 78 px of
-    /// type on a cell of (2000 − 2×13 − 4×15) / 5 ≈ 382 px: **0.20 of the tile**,
-    /// twice what the panel was drawing. The same clip has to be namable from
-    /// the same distance on either screen, so the panel takes the ratio, not the
-    /// number.
-    static let titleSizeRatio: CGFloat = 0.20
+    /// Until then it was 20 % of the *video* tile's width (the tablet's 48 sp),
+    /// one line with an offset shadow, truncated with "…" — "Hyperop…",
+    /// "Feel it c…" — next to sound labels that never lose a letter. Now a title
+    /// that does not fit wraps at word boundaries, and only a line that still
+    /// does not fit shrinks, the way `TileView` shrinks `#85 "I've got / this"`.
+    static let labelSizeRatio: CGFloat = 0.28
+    /// The share of the cell a title may cover, each way — `TileView`'s 0.92.
+    static let titleFill: CGFloat = 0.92
+
+    /// Pure: the lines and the type size for `title` on a `width` × `height`
+    /// cell whose sound-tile unit is `unit`. Explicit `\n` are kept; otherwise
+    /// words are wrapped greedily at the current size, and the size comes down
+    /// in 8 % steps until the widest line and the whole block fit.
+    static func titleLayout(_ title: String, width: CGFloat, height: CGFloat,
+                            unit: CGFloat) -> (lines: [String], size: CGFloat) {
+        let maxW = width * titleFill, maxH = height * titleFill
+        var size = max(10, unit * labelSizeRatio)
+        var lines = [title]
+        for _ in 0..<30 {
+            lines = wrap(title, maxWidth: maxW, size: size)
+            let h = size * (1.2 * CGFloat(lines.count) + 0.2)
+            if TileView.widest(lines, size: size) <= maxW && h <= maxH { break }
+            size *= 0.92
+        }
+        return (lines, size)
+    }
+
+    private static func wrap(_ title: String, maxWidth: CGFloat, size: CGFloat) -> [String] {
+        var out: [String] = []
+        for paragraph in title.components(separatedBy: "\n") {
+            var line = ""
+            for word in paragraph.split(separator: " ").map(String.init) {
+                let candidate = line.isEmpty ? word : line + " " + word
+                if line.isEmpty || TileView.widest([candidate], size: size) <= maxWidth {
+                    line = candidate
+                } else {
+                    out.append(line)
+                    line = word
+                }
+            }
+            out.append(line)
+        }
+        return out
+    }
 
     var isPlaying = false {
         didSet { guard isPlaying != oldValue else { return }; updatePlayingBorder() }
@@ -330,7 +369,7 @@ final class VideoTileView: NSView {
         // Not `masksToBounds`: like `TileView`, the hover mark is painted
         // OUTSIDE these bounds, and a layer clips its sublayers to itself.
         layer?.cornerRadius = 6
-        layer?.backgroundColor = NSColor.black.cgColor
+        layer?.backgroundColor = NSColor(white: 0.22, alpha: 1).cgColor   // `TileView`'s
 
         // The hover/press fill of the gutter, under the picture — see
         // `TileView.highlightGutter`. Page 2 gets the same mark as page 1
@@ -360,19 +399,12 @@ final class VideoTileView: NSView {
         numberLayer.alignmentMode = .left
         layer?.addSublayer(numberLayer)
 
-        // The title sits **across** the thumbnail, centred, exactly where the
-        // tablet puts it — a frame grabbed at the snippet's own start second is
+        // The title sits **across** the thumbnail, centred, styled as a sound
+        // tile's label (`labelSizeRatio`) — a frame grabbed at the snippet's own start second is
         // rarely legible enough to name the clip on its own, and a caption under
         // the picture would cost a line of height on every row.
         titleLayer.string = tile.title
-        titleLayer.foregroundColor = NSColor.white.cgColor
         titleLayer.alignmentMode = .center
-        titleLayer.shadowColor = NSColor.black.cgColor
-        titleLayer.shadowOpacity = 0.9
-        // The tablet's `setShadowLayer(8f, 2f, 2f, BLACK)`, down-and-right.
-        titleLayer.shadowRadius = 4
-        titleLayer.shadowOffset = CGSize(width: 2, height: -2)
-        titleLayer.truncationMode = .end
         layer?.addSublayer(titleLayer)
 
         // After the sublayers, so the backing layer exists — the same macOS 14
@@ -409,11 +441,13 @@ final class VideoTileView: NSView {
                                    width: bounds.width - unit * 0.08, height: numberSize * 1.3)
         numberLayer.contentsScale = scale
 
-        let titleSize = max(11, bounds.width * Self.titleSizeRatio)
-        titleLayer.fontSize = titleSize
-        titleLayer.font = NSFont.boldSystemFont(ofSize: titleSize)
-        titleLayer.frame = NSRect(x: 4, y: bounds.midY - titleSize * 0.7,
-                                  width: bounds.width - 8, height: titleSize * 1.4)
+        let t = Self.titleLayout(tile.title, width: bounds.width, height: bounds.height, unit: unit)
+        let titleHeight = t.size * (1.2 * CGFloat(t.lines.count) + 0.2)
+        titleLayer.string = t.lines.joined(separator: "\n")
+        titleLayer.fontSize = t.size
+        titleLayer.font = NSFont.boldSystemFont(ofSize: t.size)
+        titleLayer.frame = NSRect(x: 0, y: bounds.midY - titleHeight / 2,
+                                  width: bounds.width, height: titleHeight)
         titleLayer.contentsScale = scale
         CATransaction.commit()
     }
