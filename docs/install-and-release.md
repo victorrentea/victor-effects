@@ -46,3 +46,17 @@ SSH into the VM) install both apps from a one-sentence request.
   when `/state` says `true`.
 - First launch on a just-booted Mac can take most of a minute; the installer
   waits 60 s and warns rather than failing.
+
+## The clean-VM run of 2026-12-12
+
+A fresh `macos-tahoe-vanilla` (macOS 26.6, nothing installed, `sudo` locked behind a "human"
+channel the agent had to ask for, Gatekeeper switched **on** — the vanilla image ships it off,
+which hid the question on 14 Oct). The agent got the one-sentence request and nothing else.
+
+- **8 turns, ~50 s, 3 s for the install itself, zero sudo**; the only hand step is the two
+  switches, which the README already says. The installed app passed `spctl`'s rejection
+  (`rejected`: ad hoc, not notarized) because `curl` sets no quarantine and the script clears it.
+- **The installer's own confetti was silent**: `confetti.mp3 skipped — the audio stack is still
+  warming up` (logged as an `error`); the next one, 8 s later, had sound. The README now says so;
+  a real fix would wait for the warm-up (expose it in `/state`) before the proof burst.
+- **The release is two months behind `main`**: the installed `effectsVersion` was `Oct 14, 21:32`.

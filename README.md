@@ -59,6 +59,17 @@ What it should do, and all it needs to do:
 4. after you flipped them, restart the app (`osascript -e 'quit app "Victor Effects"'; open -a "Victor Effects"`)
    and fire `/effect/confetti` to show you.
 
+An agent cannot see the screen, so it checks the log instead: `/ping` answers `"ok":true`,
+each `/effect/<name>` answers HTTP 200, and `/tmp/victor-effects.log` gets a `▶️ <name> on`
+line. Two things that look wrong and are not: the installer's confetti is often **silent**
+(`🔈 confetti.mp3 skipped — the audio stack is still warming up after launch`; the next
+one a few seconds later has sound), and `launchctl print` calls the login item
+`not running` (it only runs `open` at login and exits). The release is ad-hoc signed, not
+notarized: the one-liner clears the quarantine flag itself, but a zip downloaded by hand
+in a browser needs `xattr -dr com.apple.quarantine "/Applications/Victor Effects.app"`.
+(Checked by an agent installing it into a clean macOS 26 VM with Gatekeeper on, 2026-12-12:
+3 s, nothing to fix beyond the two switches.)
+
 Your own sounds: a folder of `NN_name.mp3` files plus a `tiles.json`, pointed to
 by `"soundsDir"` in `~/.victor-effects/config.json` (see *Bring your own sounds*).
 
