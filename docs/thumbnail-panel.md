@@ -511,9 +511,9 @@ Mirrored from `MainActivity.renderVideoTiles`, not invented:
 
 | | page 1 (sounds) | page 2 (videos) |
 |---|---|---|
-| columns | 13 (`tiles.json`) | **7** (`SNIPPETS_PER_ROW`; 5 until 2026-10-23, 6 until 2026-10-24) |
+| columns | 13 (`tiles.json`) | **6** (`SNIPPETS_PER_ROW`; 5 until 2026-10-23, 7 from 2026-10-24 until 2026-12-12 — the tablet went back to 6 on 2026-10-27 and this side lagged) |
 | shape | square | **16:9** |
-| width vs a sound tile | 1× | **1.86×** (13 ÷ 7) |
+| width vs a sound tile | 1× | **2.17×** (13 ÷ 6) |
 | `padding` / `gap` | 10 / 6 | the same — they are one decision |
 | `#NN` | white bold at 10% of the tile | white bold at 10% of the **sound** tile |
 | label | optional word, centred | **the title**, centred across the picture, **styled as a sound label** (28 % of the **sound** tile, wrapped, never "…") |
@@ -558,8 +558,12 @@ Mirrored from `MainActivity.renderVideoTiles`, not invented:
 
 `PanelHoldRule` answers `.setPage` and the controller does it **in place**: no
 hide, no show, no slide. The key is still held and the board has to read as
-changing its mind, not as leaving and coming back. The frame does move, because
-the two pages hug to different heights — set, never animated, and against the
+changing its mind, not as leaving and coming back. **The frame does not move
+since 2026-12-12: both pages take page 1's frame** (`hug` measures the soundboard
+for either page), so the 6 × 6 snippets cover exactly the surface the sound
+effects cover — the whole second screen, or the same bottom-right rectangle on a
+lone laptop, as on the tablet. Until then page 2 hugged its own shorter grid and
+the board shrank under the held key. It is still re-set against the
 *remembered* placement (`lastPlacement`) rather than a fresh screen choice, which
 would be free to pick a different screen mid-gesture. Both grids live in the
 panel for the life of the process with one hidden, so the swap never has to build

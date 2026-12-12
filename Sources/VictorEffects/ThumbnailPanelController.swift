@@ -239,8 +239,7 @@ final class ThumbnailPanelController {
         // leaves a black band above and below the rows. Trim the frame to the
         // height the grid actually draws at, keeping the width rule and the
         // anchor the placement chose. Page 2 answers the same question with its
-        // own arithmetic — five 16:9 tiles a row rather than thirteen squares —
-        // so the two pages are different heights and each hugs its own.
+        // own arithmetic, but both pages take page 1's frame — see `hug`.
         let hugged = hug(placement, page: page, in: panel)
         let placed = ThumbnailPanelPlacement.Placement(screen: placement.screen,
                                                        frame: hugged,
@@ -315,9 +314,14 @@ final class ThumbnailPanelController {
     private func hug(_ placement: ThumbnailPanelPlacement.Placement,
                      page: PanelPage,
                      in panel: ThumbnailPanel) -> NSRect {
-        let content = page == .effects
-            ? panel.grid.hugHeight(fitting: placement.frame.size)
-            : panel.videoGrid.hugHeight(fitting: placement.frame.size)
+        // **Both pages take page 1's frame** (Victor, 2026-12-12: the videos
+        // must cover "exact aceeași suprafață" as the sound effects, as on the
+        // tablet). Page 2 used to hug its own, shorter grid, so flipping pages
+        // under a held key shrank the board; now the 6 × 6 snippets fit into
+        // the soundboard's rectangle and the frame does not move. Page 1 may
+        // not be built yet when the hold starts on page 2 (right ⇧ first).
+        if panel.grid.tiles.isEmpty { build(page: .effects, in: panel) }
+        let content = panel.grid.hugHeight(fitting: placement.frame.size)
         return content.map {
             ThumbnailPanelPlacement.hug(placement.frame, toContentHeight: $0,
                                         anchor: placement.anchor)
