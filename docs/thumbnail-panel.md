@@ -524,7 +524,9 @@ Mirrored from `MainActivity.renderVideoTiles`, not invented:
   drawn on.** `TileNumberBadge` on the tablet says the same thing in the same
   words: a video tile is nearly three times wider, and scaling the badge with it
   would produce a different badge, not the same one. `VideoGridView.badgeUnit`
-  re-derives the sound cell for the same panel size to get it.
+  re-derives the sound cell for the same panel **width** to get it — not the
+  same size: this page hugs to a shorter height, and fitting 91 squares into that
+  answered a cell a quarter smaller than page 1's (fixed 2026-12-12).
 - **`#NN` is the tile's place in the Mac's order**, 1-based, nothing else — so it
   renumbers itself when a clip is added, and a row this app had to drop (no `id`)
   closes up behind it rather than leaving a hole in the badges.

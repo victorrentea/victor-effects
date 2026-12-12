@@ -96,9 +96,16 @@ final class VideoGridView: NSView {
     /// tile it is drawn on — `TileNumberBadge` on the tablet says the same thing
     /// in the same words. A video tile is nearly three times wider, and scaling
     /// the badge with it would produce a different badge, not the same one.
+    ///
+    /// **Measured on the panel's width alone** (2026-12-12). This page hugs to
+    /// its own, shorter height — 449 pt against page 1's 623 on the built-in
+    /// retina — and asking the soundboard to fit 7 rows into *that* answered a
+    /// height-bound 60 pt cell instead of the 81 pt one page 1 really draws, so
+    /// `#NN` and the titles came out a quarter smaller than on the sounds.
+    /// Page 1 is width-bound on every layout the panel opens in (13 columns).
     static func badgeUnit(fitting size: NSSize) -> CGFloat {
         let doc = TilesManifest.load()?.doc
-        return ThumbnailGridView.metrics(fitting: size,
+        return ThumbnailGridView.metrics(fitting: NSSize(width: size.width, height: .greatestFiniteMagnitude),
                                          count: doc?.tiles.count ?? 91,
                                          columns: doc?.columns ?? 13).cell
     }
