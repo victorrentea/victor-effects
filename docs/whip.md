@@ -11,7 +11,7 @@ Three files, one overlay:
 |---|---|
 | `WhipPhysics.swift` | the simulation: 28 Verlet segments, gravity, constraint iterations, the flick detector. Pure — no AppKit, no time source of its own |
 | `WhipOverlay.swift` | `WhipController` + `WhipPanel` + `WhipView`: the window, the per-frame draw, the cursor poll, the crack sounds |
-| `WhipVoice.swift` | the left click's voice: the word it cracks out, said in its language (Google TTS, cached), and its country |
+| `WhipVoice.swift` | the right click's voice: the word it cracks out, said in its language (Google TTS, cached), and its country |
 | `WhipMacro.swift` | what a click USED to type into the focused app (unused since 2026-11-11) |
 
 **Under ⌥-scroll zoom the rope keeps its size** (2026-10-16): the panel is
@@ -81,8 +81,11 @@ Four ways, all landing on the same crack:
    the whip too.
 3. **Mouse buttons 6 or 7** (`otherMouseDown`, button numbers 5 and 6) — same
    rule, also passed through (`decideMouse`).
-4. **A left click** on the panel — crack, then the word shown and said (below).
-   The right click does nothing (since 2026-11-27).
+4. **A left click** on the panel — the whip alone: crack, sound, **no word**
+   (since 2026-12-14).
+5. **A right click** on the panel — the same lash **in silence**, then the word
+   shown and said (below). No crack sound: either the whip or the plea, one per
+   button.
 
 A keyboard/button crack is a **scripted flick**: `forceCrack` queues
 `flickProfile` handle positions (~8 frames ≈ 130 ms, out and back) that the
@@ -110,7 +113,7 @@ compensation delay would only make it late.
 
 ## It says thank you — a "merci" where it cracks
 
-**Every deliberate crack (click, Return, thumb button, `/effect/whip/crack`) throws one word off the tip** — a crack from just moving the mouse throws none (2026-11-27) (2026-10-19 it threw
+**Every deliberate crack (right click, Return, thumb button, `/effect/whip/crack`) throws one word off the tip** — a crack from just moving the mouse throws none (2026-11-27), nor does a left click (2026-12-14) (2026-10-19 it threw
 *please*es, Victor: *"make my whip throw please statements … whenever where it
 cracks"*; since 2026-10-22 only thanks, never an apology — Victor: *"nu vreau
 să îți cer scuze … vreau să spui mulțumesc în cât mai amuzante moduri
@@ -193,7 +196,17 @@ group abroad while Victor sits in Bucharest) wins over the Mac's timezone for
 that day — `WhipPleas.hereISO` reads it, `testTodaysManualPickInAddonsBeatsTheMacsZone`
 holds it.
 
-**A left click cracks, then says the word out loud** (a right-click from
+**Since 2026-12-14 the two buttons split it** (Victor: *"ori biciu, ori
+„mulțumesc". Să fie alternativ. Butonul stâng: biciul. Butonul drept să termin
+cu câte o frază de mulțumire sau cu o frază de troll frumos"*): the **left
+click** is the whip alone (`crackOnly`: lash + crack, no word), the **right
+click** lashes in silence and says the word (`lashAndSay`). The right click's
+lash is silent for `silentLashSeconds` (0.5 s) — `playCrack` refuses until
+`silentUntil`, so even a hit on Clawd in that lash does not crack. The voice
+still waits `sayAfterCrackMs` after the click. `WhipView.rightMouseDown` catches
+it, so no context menu. What follows is the history of the single-click design.
+
+**A left click cracked, then said the word out loud** (a right-click from
 2026-11-17, Victor: *"să dea și bici și să și pronunțe cuvântul după ce plesnește
 biciul"*; moved to the left click on 2026-11-27, Victor: *"there should be no
 right mouse click, just left … Display the label and speak out the label"* —

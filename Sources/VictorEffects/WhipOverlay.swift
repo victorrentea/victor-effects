@@ -98,7 +98,7 @@ final class WhipController {
     /// possible on the on-screen crack.
     private func playCrack() {
         let now = CACurrentMediaTime()
-        guard now - lastCrackSound >= Self.crackSoundGap,
+        guard now >= silentUntil, now - lastCrackSound >= Self.crackSoundGap,
               let sound = Self.crackSounds.randomElement() else { return }
         lastCrackSound = now
         let volume = SoundManager.shared.currentTabletVolume * Self.crackVolumeFactor
@@ -109,6 +109,12 @@ final class WhipController {
     /// A crack and a hit within this long of each other are one blow, and sound once.
     static let crackSoundGap: CFTimeInterval = 0.25
     private var lastCrackSound: CFTimeInterval = 0
+    /// A right click's lash is silent to its end — not even a hit on Clawd
+    /// cracks — so the word is the only thing heard (`lashAndSay`).
+    private var silentUntil: CFTimeInterval = 0
+    /// How long a right click's lash stays silent: the scripted flick and the
+    /// natural-crack suppression after it.
+    static let silentLashSeconds: CFTimeInterval = 0.5
 
     /// The rope hit something on screen (Clawd, sparks flying): it sounds like a
     /// crack even when the tip never snapped. A fast swipe straight through him
@@ -125,8 +131,8 @@ final class WhipController {
     /// mouse is not asking for anything (2026-11-27, Victor: *"when I just move
     /// it, there should be no thank you words"*). Only a deliberate crack — a
     /// click, Return, a thumb button — throws a word.
-    private func cracked(owesPlea: Bool = true) {
-        playCrack()
+    private func cracked(owesPlea: Bool = true, sound: Bool = true) {
+        if sound { playCrack() }
         lastCrackMs = nowMs()
         if owesPlea { pleaOwed = true }
         onCrack?()
@@ -146,8 +152,8 @@ final class WhipController {
     /// thrown from here rather than from wherever the tip happens to be.
     private var pleaLash: (speed: Double, handle: CGPoint, tip: CGPoint, heading: CGVector)?
     private var pleaBag = WhipPleas.Bag()
-    /// A right-click cracked the whip: the word this crack throws is the one
-    /// said out loud (`crackAndSay`).
+    /// A right click lashed the whip: the word this lash throws is the one
+    /// said out loud (`lashAndSay`).
     private var sayOwedPlea = false
     /// When the last crack was heard — the voice waits for it (`sayAfterCrackMs`).
     private var lastCrackMs = 0.0
@@ -216,7 +222,8 @@ final class WhipController {
         let p = WhipPanel(screenFrame: screenFrame)
         let v = WhipView(frame: NSRect(origin: .zero, size: screenFrame.size))
         v.pleas = carried
-        v.onMouseDown = { [weak self] in self?.crackAndSay() }
+        v.onMouseDown = { [weak self] in self?.crackOnly() }
+        v.onRightMouseDown = { [weak self] in self?.lashAndSay() }
         p.contentView = v
         // Before the first pointer read: the spawn below converts the pointer
         // with the slice this places the panel on.
@@ -291,12 +298,12 @@ final class WhipController {
     /// real physics whips into a genuine crack, and plays a crack sound. The
     /// sweep returns to the cursor so control hands back seamlessly. Debounced
     /// so a press seen as both a key and a mouse event cracks only once.
-    func forceCrack() {
+    func forceCrack(owesPlea: Bool = true, sound: Bool = true) {
         guard isShowing else { return }
         let now = nowMs()
         if now - lastForceCrackMs < 160 { return }
         lastForceCrackMs = now
-        cracked()
+        cracked(owesPlea: owesPlea, sound: sound)
         suppressNaturalCrackUntilMs = now + 500
         startScriptedFlick()
     }
@@ -383,18 +390,25 @@ final class WhipController {
 
     // MARK: - Input
 
-    /// A LEFT click cracks the whip, then the word that crack throws is said
-    /// out loud in its own language — after the crack, never over it — with its
-    /// country under it, held long enough to be read (`WhipPleas.explainHoldMs`).
-    /// Nothing is typed into the focused app (2026-11-11). This was the
-    /// right-click's job from 2026-11-17; since 2026-11-27 the left click does
-    /// it and the right click does nothing (Victor: *"there should be no right
-    /// mouse click, just left … Display the label and speak out the label"*).
-    /// Only while the whip is up: put away, the panel lets clicks through.
-    private func crackAndSay() {
+    /// The two buttons split what one click used to do (2026-12-14, Victor:
+    /// *"ori biciu, ori mulțumesc. Să fie alternativ. Butonul stâng: biciul.
+    /// Butonul drept să termin cu câte o frază"*):
+    /// - LEFT: the whip alone — lash, crack sound, no word.
+    /// - RIGHT: the same lash in silence, then the word, shown with its
+    ///   country and said out loud in its own language.
+    /// From 2026-11-27 to 12-14 the left click did both and the right did
+    /// nothing. Nothing is typed into the focused app (2026-11-11). Only while
+    /// the whip is up: put away, the panel lets clicks through.
+    private func crackOnly() {
+        forceCrack(owesPlea: false)
+    }
+
+    private func lashAndSay() {
         guard isShowing else { return }
+        let debounced = nowMs() - lastForceCrackMs < 160
+        if !debounced { silentUntil = CACurrentMediaTime() + Self.silentLashSeconds }
         sayOwedPlea = true
-        forceCrack()
+        forceCrack(sound: false)
         // Debounced (a crack 160 ms ago) and that crack's word already thrown:
         // nothing to say, and nothing left owed for a later flick.
         if !pleaOwed { sayOwedPlea = false }
@@ -502,6 +516,7 @@ private final class WhipView: NSView {
 
     var points: [WhipPhysics.Point] = []
     var onMouseDown: (() -> Void)?
+    var onRightMouseDown: (() -> Void)?
 
     /// A polite word thrown off the tip on a crack (`WhipPleas`), in view
     /// coords. Each one dies on its own clock — `tick` prunes it at `lifeMs`.
@@ -522,6 +537,9 @@ private final class WhipView: NSView {
     // Deliver the click even though the panel isn't the active window.
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     override func mouseDown(with event: NSEvent) { onMouseDown?() }
+    /// Caught here rather than left to `menu(for:)`: a right click on the whip
+    /// is the polite lash (`WhipController.lashAndSay`), never a context menu.
+    override func rightMouseDown(with event: NSEvent) { onRightMouseDown?() }
 
     private func p(_ i: Int) -> CGPoint { CGPoint(x: points[i].x, y: points[i].y) }
 
