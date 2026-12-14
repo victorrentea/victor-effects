@@ -131,8 +131,8 @@ final class WhipController {
     /// mouse is not asking for anything (2026-11-27, Victor: *"when I just move
     /// it, there should be no thank you words"*). Only a deliberate crack — a
     /// click, Return, a thumb button — throws a word.
-    private func cracked(owesPlea: Bool = true, sound: Bool = true) {
-        if sound { playCrack() }
+    private func cracked(owesPlea: Bool = true) {
+        playCrack()
         lastCrackMs = nowMs()
         if owesPlea { pleaOwed = true }
         onCrack?()
@@ -298,12 +298,12 @@ final class WhipController {
     /// real physics whips into a genuine crack, and plays a crack sound. The
     /// sweep returns to the cursor so control hands back seamlessly. Debounced
     /// so a press seen as both a key and a mouse event cracks only once.
-    func forceCrack(owesPlea: Bool = true, sound: Bool = true) {
+    func forceCrack(owesPlea: Bool = true) {
         guard isShowing else { return }
         let now = nowMs()
         if now - lastForceCrackMs < 160 { return }
         lastForceCrackMs = now
-        cracked(owesPlea: owesPlea, sound: sound)
+        cracked(owesPlea: owesPlea)
         suppressNaturalCrackUntilMs = now + 500
         startScriptedFlick()
     }
@@ -405,10 +405,14 @@ final class WhipController {
 
     private func lashAndSay() {
         guard isShowing else { return }
-        let debounced = nowMs() - lastForceCrackMs < 160
-        if !debounced { silentUntil = CACurrentMediaTime() + Self.silentLashSeconds }
+        // Silenced before the lash, so `cracked()` stays the one funnel and
+        // `playCrack` itself refuses. A debounced click lashes nothing, and its
+        // silence only covers a crack that already sounded.
+        if nowMs() - lastForceCrackMs >= 160 {
+            silentUntil = CACurrentMediaTime() + Self.silentLashSeconds
+        }
         sayOwedPlea = true
-        forceCrack(sound: false)
+        forceCrack()
         // Debounced (a crack 160 ms ago) and that crack's word already thrown:
         // nothing to say, and nothing left owed for a later flick.
         if !pleaOwed { sayOwedPlea = false }
