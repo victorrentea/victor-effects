@@ -165,4 +165,17 @@ final class SpeakerBatteryTests: XCTestCase {
         XCTAssertEqual(SpeakerBattery.fields("speaker", .init(pct: 45, charging: true, at: now.addingTimeInterval(-5)), now),
                        "\"speakerChargePct\":45,\"speakerCharging\":true,\"speakerChargeAgeS\":5,\"speakerMarked\":false")
     }
+
+    func testTheLinkFlagIsToken4F() {
+        XCTAssertEqual(SpeakerBattery.linkFlag([0x4F: [0x01]]), true)
+        XCTAssertEqual(SpeakerBattery.linkFlag([0x4F: [0x00]]), false)
+        XCTAssertNil(SpeakerBattery.linkFlag([0x44: [0x4B]]))
+    }
+
+    /// A linked box not read yet is steady grey on the tablet, not blinking.
+    func testPingSaysWhetherTheFirstBoxHasAPartner() {
+        XCTAssertEqual(SpeakerBattery.linkedField(true), "\"speaker2Linked\":true")
+        XCTAssertEqual(SpeakerBattery.linkedField(false), "\"speaker2Linked\":false")
+        XCTAssertEqual(SpeakerBattery.linkedField(nil), "\"speaker2Linked\":false")
+    }
 }

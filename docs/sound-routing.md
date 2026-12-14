@@ -413,6 +413,19 @@ say which chip it is; the tablet draws a 🎗️ (no ring; a ① until 2026-11-0
 holds. The linked box never says its MAC, so `marks` reads the second chip as
 "the other one", which assumes two boxes in total.
 
+**`speaker2Linked` (2026-12-14).** Victor's everyday setup is now box 1 on the
+Mac and box 2 linked to it, both playing. `/ping` also says whether the first
+chip's box reports an Auracast partner at all — token `0x4F` of its last
+visit (`linkFlag`, `linkFlags[mac]`), measured that evening `01` while linked
+and `00` at the first visit after the partner was switched off (logged as
+`🔊🔋 <mac> has / has no Auracast partner`). It is true before the partner's
+own frames arrive (they come ~2 s later, and a visit can miss them), so the
+tablet can draw the partner whose level is not in yet as a **steady** grey
+chip, and keep the **blinking** grey for a box nobody can see (Victor Mac's
+`speakersMissing`). Victor Mac reads the same key before paging: an Auracast
+partner takes no Classic connection, and a page to it only holds the radio
+(victor-mac `docs/audio-sounds.md` → *Never a blind page*).
+
 **Grant.** CoreBluetooth needs `NSBluetoothAlwaysUsageDescription`
 (`build-app.sh` writes it) and asks for the Bluetooth permission the first
 time a JBL is connected — not before, the manager is created lazily. Denied →

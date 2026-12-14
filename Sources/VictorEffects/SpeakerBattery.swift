@@ -61,6 +61,10 @@ final class SpeakerBattery: NSObject, CBCentralManagerDelegate, CBPeripheralDele
     /// The box linked to each connected one (keyed by the connected box's MAC):
     /// it has no link to this Mac and does not say its MAC, only its battery.
     private(set) var linkedReadings: [String: Reading] = [:]
+    /// What each connected box said about a link partner on its last visit
+    /// (token `0x4F`, `linkFlag`), keyed by its MAC — known before the partner's
+    /// own frames arrive, and even when they never do.
+    private(set) var linkFlags: [String: Bool] = [:]
     private var central: CBCentralManager?
     private var timer: Timer?
     private var busy = false
@@ -108,8 +112,24 @@ final class SpeakerBattery: NSObject, CBCentralManagerDelegate, CBPeripheralDele
         let (mark1, mark2) = Self.marks(
             firstMac: Self.firstMac(readings: readings, connectedMacs: connected, defaultMac: defaultMac),
             hasSecond: second != nil, marked: EffectsConfig.shared.markedSpeakerMac)
+        let firstMac = Self.firstMac(readings: readings, connectedMacs: connected, defaultMac: defaultMac)
         return Self.fields("speaker", first, now, marked: mark1) + ","
-            + Self.fields("speaker2", second, now, marked: mark2)
+            + Self.fields("speaker2", second, now, marked: mark2) + ","
+            + Self.linkedField(firstMac.flatMap { linkFlags[$0] })
+    }
+
+    /// `"speaker2Linked":true` — the first chip's box says it has an Auracast
+    /// partner (2026-12-14). The tablet uses it only while `speaker2ChargePct`
+    /// is -1: a box that is linked and playing but whose battery has not been
+    /// read yet is drawn **steady** grey, a box nobody can see **blinks** grey
+    /// (Victor Mac's `speakersMissing`). Unknown (no visit yet) = false. Pure.
+    static func linkedField(_ flag: Bool?) -> String { "\"speaker2Linked\":\(flag == true)" }
+
+    /// Token `0x4F`: `01` on both Go 4s while linked (2026-11-03, again
+    /// 2026-12-14). Anything else, or no token, is not a link. Pure.
+    static func linkFlag(_ info: [UInt8: [UInt8]]) -> Bool? {
+        guard let v = info[0x4F]?.first else { return nil }
+        return v == 0x01
     }
 
     static func fields(_ prefix: String, _ r: Reading?, _ now: Date, marked: Bool = false) -> String {
@@ -378,7 +398,13 @@ final class SpeakerBattery: NSObject, CBCentralManagerDelegate, CBPeripheralDele
         if Self.battery(currentFrames) == nil {
             effectsInfo("🔊🔋 \(p.name ?? "?") gave no battery (stopped at: \(stage))")
         }
-        if let mac = Self.mac(currentFrames) { macById[p.identifier] = mac }
+        if let mac = Self.mac(currentFrames) {
+            macById[p.identifier] = mac
+            if let flag = Self.linkFlag(currentFrames), linkFlags[mac] != flag {
+                linkFlags[mac] = flag
+                effectsInfo("🔊🔋 \(mac) \(flag ? "has" : "has no") Auracast partner (0x4F = \(currentFrames[0x4F]?.first ?? 0))")
+            }
+        }
         if let mac = Self.mac(currentFrames), let b = Self.battery(currentFrames),
            Self.connectedSpeakerMacs().contains(mac) {
             let old = readings[mac]
