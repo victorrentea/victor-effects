@@ -25,7 +25,7 @@ import Foundation
 final class MenuBar: NSObject, NSMenuDelegate {
     /// Rewritten in place by `build-app.sh` before every release build, so the
     /// Version row always says which binary is actually running.
-    static let BUILD_TIME = "Dec 11, 15:12"
+    static let BUILD_TIME = "Dec 16, 09:42"
 
     // MARK: callbacks (AppDelegate wires them)
 
@@ -138,7 +138,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
         // the decision here, and the menu is re-attached for the length of one
         // `performClick` when it is actually wanted (`openMenu`).
         if let button = statusItem.button {
-            button.image = Self.fxIcon()
+            button.image = MenuBarInk.baked(Self.fxIcon())
             button.target = self
             button.action = #selector(statusItemClicked)
             // Both buttons, and on mouse-UP: the default mask is
@@ -245,7 +245,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
         let busy = isBusy?() ?? false
         guard busy != showingBusyIcon else { return }   // no needless redraws
         showingBusyIcon = busy
-        statusItem?.button?.image = busy ? Self.emojiIcon(Self.busyIcon, pt: 15) : Self.fxIcon()
+        statusItem?.button?.image = busy ? Self.emojiIcon(Self.busyIcon, pt: 15) : MenuBarInk.baked(Self.fxIcon())
     }
 
     private func buildMenu() {
