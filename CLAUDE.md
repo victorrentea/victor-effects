@@ -50,6 +50,10 @@ this one only routes.
   asks the publisher (`ytpub status`) and fails on any snippet new or changed since its upload, so
   `build-app.sh` refuses to deploy until it is; skipped where those sibling checkouts are absent.
   No cron or LaunchAgent does it behind your back (Victor, 2026-10-22: a rule, not a job).
+- **📸 The README shows the panel as it is now — guarded by the build.** After a tile, a Video
+  Snippet or the panel's look changes: `tools/readme-shots.sh`, look at `docs/img/`, commit and push it.
+  `ReadmeShotsTests` redraws both pages and compares them with the committed pictures, so
+  `build-app.sh` refuses to deploy over a stale one. Never replace them with a hand-taken screenshot.
 - **The FX badge (𝓯𝔁 top-right on a tile, the ⭐ until 2026-10-22) = "this
   tile also animates the desktop", and it is a promise, not a label.** One function answers it — `EffectsCatalog.effectName(forAsset:)` —
   and `/effects/assets`, `effectsHash` and the `effect` field `GET /tiles` stamps
